@@ -10,8 +10,9 @@ SmartSpine следит за осанкой через веб-камеру, ра
 
 Два способа — без установки и без Python:
 
-1. **Готовая Windows-сборка** — откройте [Releases](../../releases/latest), скачайте
-   `SmartSpine-portable-win64.zip`, распакуйте в любую папку и запустите
+1. **Готовая Windows-сборка** — откройте
+   [Releases](https://github.com/Ovodnev-Alexandr/smartspine/releases/latest),
+   скачайте `SmartSpine-portable-win64.zip`, распакуйте в любую папку и запустите
    `SmartSpine.bat`. Внутри уже лежит Electron и все модели, интернет не нужен.
 2. **Веб-версия одним файлом** — скачайте [`SmartSpine.html`](SmartSpine.html)
    и откройте в Chrome или Edge. Установка не требуется, камера работает

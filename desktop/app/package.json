@@ -1,0 +1,9 @@
+{
+  "name": "smartspine",
+  "productName": "SmartSpine",
+  "version": "2.0.0",
+  "description": "SmartSpine — контроль осанки и упражнения",
+  "main": "main.js",
+  "author": "SmartSpine",
+  "license": "MIT"
+}

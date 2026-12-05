@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SmartSpine</title>
+<style>
+:root{--g:#0A4A32;--g2:#0E6B48;--g3:#12885A;--mint:#8FE9BF;--mut:#5F7C6D;--line:rgba(10,74,50,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#fff;font-family:"Segoe UI",system-ui,sans-serif;color:var(--g);display:flex;align-items:center;justify-content:center;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(55% 50% at 50% 34%,rgba(143,233,191,.22),transparent 72%);pointer-events:none}
+.phone{position:relative;width:390px;height:min(844px,calc(100vh - 36px));background:#fff;border:1px solid rgba(10,74,50,.1);border-radius:46px;box-shadow:0 30px 90px rgba(10,74,50,.16),0 2px 10px rgba(10,74,50,.05);display:flex;flex-direction:column;overflow:hidden;z-index:1}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 0;font-size:12px;font-weight:600;letter-spacing:.02em;flex:none}
+.status svg{height:11px;display:block}
+.head{padding:6px 24px 0;display:flex;align-items:flex-end;justify-content:space-between;flex:none}
+.brand{font-family:Georgia,serif;font-size:19px;letter-spacing:-.01em}
+.brand i{font-style:italic;color:var(--g2)}
+.tagline{display:block;font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-top:3px}
+.live{display:flex;align-items:center;gap:6px;font-size:8px;letter-spacing:.2em;border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--g2)}
+.live i{width:5px;height:5px;border-radius:50%;background:var(--g3);box-shadow:0 0 0 3px rgba(18,136,90,.14);animation:blink 2.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.stage{position:relative;flex:1;min-height:0;margin-top:2px;overflow:hidden;--px:0px;--py:0px}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none;z-index:1}
+#flora{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fl{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.far{transform:translate(calc(var(--px)*.3),calc(var(--py)*.3));filter:blur(5px);opacity:.85}
+.mid{transform:translate(calc(var(--px)*.65),calc(var(--py)*.65));filter:drop-shadow(0 5px 7px rgba(10,74,50,.08))}
+.near{transform:translate(var(--px),var(--py));filter:drop-shadow(0 9px 14px rgba(10,74,50,.12))}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 9s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.4deg)}}
+.pollen{transform-box:fill-box;transform-origin:center;animation:poll 9s ease-in-out infinite}
+@keyframes poll{0%,100%{transform:translateY(0);opacity:.18}50%{transform:translateY(-18px);opacity:.85}}
+.gauge{position:absolute;left:50%;top:45%;width:268px;height:268px;transform:translate(-50%,-50%);display:grid;place-items:center;z-index:2}
+.gauge::before{content:"";position:absolute;inset:-38px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.92) 34%,rgba(255,255,255,.55) 56%,rgba(255,255,255,0) 72%)}
+.gauge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.track{fill:none;stroke:rgba(10,74,50,.1);stroke-width:1}
+.ticks{fill:none;stroke:rgba(10,74,50,.22);stroke-width:1;stroke-dasharray:1 7;transform-origin:120px 120px;animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.arc{fill:none;stroke:url(#rg);stroke-width:2.8;stroke-linecap:round;stroke-dasharray:603.2;stroke-dashoffset:24.1}
+.score{position:relative;text-align:center;z-index:2}
+.score b{display:block;font-family:Georgia,serif;font-weight:400;font-size:64px;line-height:.92;letter-spacing:-.045em}
+.score span{display:block;font-size:8px;letter-spacing:.26em;text-transform:uppercase;color:var(--mut);margin-top:8px}
+.scanline{position:absolute;left:6%;right:6%;top:0;height:1px;background:linear-gradient(90deg,transparent,#12885A,transparent);box-shadow:0 0 18px 5px rgba(18,136,90,.3);opacity:0;z-index:3;pointer-events:none}
+[data-mode="scan"] .scanline{opacity:1;animation:scan 2.4s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes scan{0%{top:6%}100%{top:94%}}
+.sheet{position:relative;height:258px;border-top:1px solid var(--line);padding:18px 22px 12px;background:#fff;flex:none}
+.view{position:absolute;inset:18px 22px 12px;display:flex;flex-direction:column;opacity:0;visibility:hidden}
+.view.on{opacity:1;visibility:visible}
+.state{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.state i{width:7px;height:7px;border-radius:50%;background:var(--g3);box-shadow:0 0 0 4px rgba(18,136,90,.12);flex:none}
+.sub{font-size:11.5px;color:var(--mut);margin:5px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:15px 0 0;padding-top:13px;border-top:1px solid var(--line)}
+.stats div{display:flex;flex-direction:column;gap:3px}
+.stats b{font-family:Georgia,serif;font-weight:400;font-size:21px;letter-spacing:-.02em}
+.stats span{font-size:7.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.cta{margin-top:auto;height:52px;border:0;border-radius:15px;background:var(--g);color:#fff;font:600 13px/1 "Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;box-shadow:0 12px 26px rgba(10,74,50,.22);transition:transform .2s,box-shadow .2s}
+.cta:hover{transform:translateY(-1px);box-shadow:0 16px 30px rgba(10,74,50,.26)}
+.cta svg{width:15px;height:15px}
+.micro{text-align:center;font-size:9.5px;letter-spacing:.06em;color:var(--mut);margin:9px 0 0}
+.bar{height:3px;border-radius:3px;background:rgba(10,74,50,.1);margin:16px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g2),var(--mint));transform:scaleX(0);transform-origin:left;border-radius:3px}
+.steps{display:flex;gap:16px;margin:18px 0 0;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.steps span{display:flex;align-items:center;gap:5px;opacity:.55;transition:opacity .3s,color .3s}
+.steps span::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(10,74,50,.2)}
+.steps span.on{opacity:1;color:var(--g)}
+.steps span.on::before{background:var(--g3)}
+.ghost{height:46px;border:1px solid rgba(10,74,50,.22);background:none;border-radius:14px;color:var(--g);font:600 11.5px "Segoe UI",sans-serif;letter-spacing:.04em;cursor:pointer;margin-top:auto}
+.doneicon{width:32px;height:32px;border-radius:50%;background:rgba(18,136,90,.1);display:grid;place-items:center;margin-bottom:8px}
+.doneicon svg{width:16px;height:16px}
+nav{height:58px;flex:none;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding:0 12px 4px}
+nav button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:7.5px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;cursor:pointer;opacity:.55}
+nav button.on{color:var(--g);opacity:1}
+nav svg{width:19px;height:19px}
+@media(max-width:520px){
+  .phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  body::before{display:none}
+}
+</style>
+</head>
+<body>
+<div class="phone" id="phone" data-mode="idle">
+  <div class="status">
+    <span>9:41</span>
+    <svg viewBox="0 0 46 11" fill="none"><path d="M1 8V5M4 8V3.6M7 8V2.2M10 8V1" stroke="#0A4A32" stroke-width="1.4" stroke-linecap="round"/><path d="M17 4.6c2-1.9 5-1.9 7 0M18.6 6.6c1.1-1 2.7-1 3.8 0M20.5 8.4h.1" stroke="#0A4A32" stroke-width="1.3" stroke-linecap="round"/><rect x="28" y="1.6" width="15" height="7.4" rx="2" stroke="rgba(10,74,50,.4)" stroke-width="1"/><rect x="30" y="3.4" width="9" height="3.8" rx="1" fill="#0A4A32"/><path d="M44.6 4v3" stroke="rgba(10,74,50,.4)" stroke-width="1.2" stroke-linecap="round"/></svg>
+  </div>
+  <div class="head">
+    <div><div class="brand">Smart<i>Spine</i></div><span class="tagline">Дышите · двигайтесь · растите</span></div>
+    <span class="live"><i></i>LIVE</span>
+  </div>
+  <div class="stage" id="stage">
+    <svg id="flora" viewBox="0 0 390 466" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="lf1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0A4A32"/><stop offset="1" stop-color="#12885A"/></linearGradient>
+        <linearGradient id="lf2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0E6B48"/><stop offset="1" stop-color="#34B481"/></linearGradient>
+        <linearGradient id="lf3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#12885A"/><stop offset="1" stop-color="#8FE9BF"/></linearGradient>
+        <linearGradient id="rg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0E6B48"/><stop offset="1" stop-color="#8FE9BF"/></linearGradient>
+        <radialGradient id="sun"><stop offset="0" stop-color="#DFFBEE" stop-opacity=".9"/><stop offset="1" stop-color="#DFFBEE" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="300" cy="96" r="150" fill="url(#sun)" opacity=".55"/>
+      <g class="fl far"></g>
+      <g class="fl mid"></g>
+      <g class="fl near"></g>
+    </svg>
+    <div class="gauge">
+      <svg viewBox="0 0 240 240">
+        <circle class="track" cx="120" cy="120" r="96"/>
+        <circle class="ticks" cx="120" cy="120" r="107"/>
+        <circle class="arc" id="arc" cx="120" cy="120" r="96" transform="rotate(-90 120 120)"/>
+      </svg>
+      <div class="score"><b id="score">96</b><span id="scoreLab">индекс осанки</span></div>
+    </div>
+    <div class="scanline"></div>
+  </div>
+  <div class="sheet">
+    <div class="view on" id="vIdle">
+      <div class="state"><i></i>Осанка в норме</div>
+      <p class="sub">Индекс 96 · отклонение 2.4°</p>
+      <div class="stats">
+        <div><b>2 мин</b><span>сегодня</span></div>
+        <div><b>21</b><span>день серии</span></div>
+        <div><b>низкий</b><span>риск</span></div>
+      </div>
+      <button class="cta" id="start">Начать калибровку<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+      <p class="micro">30 секунд · камера устройства</p>
+    </div>
+    <div class="view" id="vScan">
+      <div class="state"><i></i><span id="calTitle">Сядьте ровно</span></div>
+      <p class="sub">Держите телефон на уровне глаз</p>
+      <div class="steps"><span id="s1">Голова</span><span id="s2">Плечи</span><span id="s3">Позвоночник</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <button class="ghost" id="cancel">Отменить</button>
+    </div>
+    <div class="view" id="vDone">
+      <div class="doneicon"><svg viewBox="0 0 24 24" fill="none" stroke="#0E6B48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+      <div class="state"><i></i>Калибровка завершена</div>
+      <p class="sub">Осанка под контролем</p>
+      <div class="stats">
+        <div><b>0.4°</b><span>наклон</span></div>
+        <div><b>98%</b><span>симметрия</span></div>
+        <div><b>норма</b><span>статус</span></div>
+      </div>
+      <button class="cta" id="again">Готово<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <nav>
+    <button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18" stroke-linecap="round"/><path d="M9 5h6M9 9h6M9 13h6M9 17h6" stroke-linecap="round"/></svg>Осанка</button>
+    <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 9h16M4 15h16M8 5v4M16 5v4M8 15v4M16 15v4"/></svg>Упражнения</button>
+    <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Прогресс</button>
+    <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.4-3.6 4-5.2 7-5.2s5.6 1.6 7 5.2" stroke-linecap="round"/></svg>Профиль</button>
+  </nav>
+</div>
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const far = document.querySelector('.fl.far'), mid = document.querySelector('.fl.mid'), near = document.querySelector('.fl.near');
+  const leafD = (L, W) => `M0 0C${-W} ${-L * .2} ${-W * .9} ${-L * .72} 0 ${-L}C${W * .9} ${-L * .72} ${W} ${-L * .2} 0 0Z`;
+
+  function leaf(x, y, rot, s, op, fill, dur, layer) {
+    const g = mk('g', { transform: `translate(${x} ${y}) rotate(${rot}) scale(${s})`, opacity: op });
+    const i = mk('g', { class: 'sway' });
+    i.style.animationDuration = dur + 's';
+    i.style.animationDelay = (-dur * .41) + 's';
+    const L = 100, W = 23;
+    i.appendChild(mk('path', { d: leafD(L, W), fill, stroke: 'rgba(10,74,50,.14)', 'stroke-width': .8 }));
+    i.appendChild(mk('path', { d: `M0 -3V${-L + 5}`, fill: 'none', stroke: 'rgba(6,55,36,.3)', 'stroke-width': 1 }));
+    for (let k = 1; k < 5; k++) {
+      const yy = -L * k / 5, w = W * .86 * Math.sin(Math.PI * k / 5);
+      i.appendChild(mk('path', { d: `M0 ${yy}Q${w * .55} ${yy - 2} ${w} ${yy - 9}`, fill: 'none', stroke: 'rgba(6,55,36,.22)', 'stroke-width': .8 }));
+      i.appendChild(mk('path', { d: `M0 ${yy}Q${-w * .55} ${yy - 2} ${-w} ${yy - 9}`, fill: 'none', stroke: 'rgba(6,55,36,.22)', 'stroke-width': .8 }));
+    }
+    g.appendChild(i); layer.appendChild(g);
+  }
+
+  function fern(x, y, rot, s, op, layer) {
+    const g = mk('g', { transform: `translate(${x} ${y}) rotate(${rot}) scale(${s})`, opacity: op });
+    const L = 170;
+    g.appendChild(mk('path', { d: `M0 0C8 -58 6 -120 0 -${L}`, fill: 'none', stroke: '#0A4A32', 'stroke-width': 1.5, 'stroke-linecap': 'round' }));
+    for (let i = 0; i < 13; i++) {
+      const t = i / 12, yy = -L * t * .92, sd = i % 2 ? 1 : -1, sz = Math.sin((1 - t * .85) * 1.5) * .85 + .15;
+      const lg = mk('g', { transform: `translate(${(6 * t).toFixed(1)} ${yy.toFixed(1)}) rotate(${sd * (64 - t * 14)}) scale(${sz.toFixed(2)})` });
+      lg.appendChild(mk('path', { d: leafD(34 - t * 12, 8 - t * 3), fill: '#0A4A32' }));
+      g.appendChild(lg);
+    }
+    layer.appendChild(g);
+  }
+
+  function sprig(x, y, rot, op, layer) {
+    const g = mk('g', { transform: `translate(${x} ${y}) rotate(${rot})`, opacity: op });
+    g.appendChild(mk('path', { d: 'M0 0C-3 34 -10 70 -24 104', fill: 'none', stroke: '#0A4A32', 'stroke-width': 1.3, 'stroke-linecap': 'round' }));
+    for (let i = 0; i < 6; i++) {
+      const t = (i + 1) / 7, px = -24 * t * t, py = 104 * t, sd = i % 2 ? 1 : -1;
+      const lg = mk('g', { transform: `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${sd * 104}) scale(${(1 - t * .3).toFixed(2)})` });
+      lg.appendChild(mk('path', { d: leafD(22 - t * 6, 7 - t * 2), fill: 'url(#lf2)', stroke: 'rgba(10,74,50,.18)', 'stroke-width': .5 }));
+      g.appendChild(lg);
+    }
+    layer.appendChild(g);
+  }
+
+  leaf(28, 500, 10, 2.3, .12, 'url(#lf1)', 13, far);
+  leaf(372, 492, -14, 2.2, .11, 'url(#lf1)', 15, far);
+  leaf(96, 8, 170, 1.5, .08, 'url(#lf2)', 14, far);
+
+  leaf(4, 468, 14, 1.85, .4, 'url(#lf1)', 10, mid);
+  leaf(-8, 424, 42, 1.35, .28, 'url(#lf2)', 12, mid);
+  leaf(46, 492, -2, 1.25, .36, 'url(#lf2)', 9, mid);
+  leaf(2, 318, 58, 1.02, .18, 'url(#lf3)', 14, mid);
+  leaf(386, 466, -14, 1.85, .38, 'url(#lf1)', 11, mid);
+  leaf(398, 424, -42, 1.35, .26, 'url(#lf2)', 13, mid);
+  leaf(344, 492, 2, 1.25, .34, 'url(#lf2)', 9.5, mid);
+  leaf(388, 316, -58, 1.02, .17, 'url(#lf3)', 14, mid);
+
+  sprig(360, -4, 8, .4, mid);
+  sprig(22, -10, -9, .32, mid);
+  sprig(306, -18, 3, .22, mid);
+
+  fern(6, 502, 18, 1.05, .5, near);
+  fern(382, 506, -16, 1.15, .42, near);
+
+  for (let i = 0; i < 20; i++) {
+    const x = -6 + i * 21 + Math.sin(i * 1.7) * 8, h = 58 + Math.sin(i * 2.3) * 40, b = (i % 2 ? 1 : -1) * (10 + Math.sin(i) * 8);
+    near.appendChild(mk('path', {
+      d: `M${x} 474C${(x + b * .3).toFixed(1)} ${(474 - h * .5).toFixed(1)} ${(x + b).toFixed(1)} ${(474 - h * .8).toFixed(1)} ${(x + b * 1.4).toFixed(1)} ${(474 - h).toFixed(1)}`,
+      fill: 'none', stroke: i % 3 ? 'url(#lf1)' : 'url(#lf2)', 'stroke-width': (1.5 + (i % 3) * .5).toFixed(1), 'stroke-linecap': 'round', opacity: .3 + (i % 4) * .07
+    }));
+  }
+  leaf(392, 476, -8, 1.6, .46, 'url(#lf1)', 8, near);
+  leaf(-6, 486, 8, 1.65, .42, 'url(#lf1)', 9, near);
+
+  fern(54, 500, 22, 1.1, .46, near);
+  fern(336, 504, -20, 1.15, .4, near);
+
+  for (let i = 0; i < 8; i++) {
+    const c = mk('circle', { cx: 78 + (i * 37) % 240, cy: 90 + (i * 53) % 250, r: 1.2 + (i % 3) * .6, fill: '#8FE9BF', class: 'pollen', opacity: .4 });
+    c.style.animationDelay = (-i * 1.3) + 's';
+    near.appendChild(c);
+  }
+
+  const phone = document.getElementById('phone'), stage = document.getElementById('stage');
+  const score = document.getElementById('score'), scoreLab = document.getElementById('scoreLab');
+  const arc = document.getElementById('arc'), C = 603.2;
+  const views = { idle: document.getElementById('vIdle'), scan: document.getElementById('vScan'), done: document.getElementById('vDone') };
+  const ring = p => arc.setAttribute('stroke-dashoffset', (C * (1 - p / 100)).toFixed(1));
+  ring(96);
+
+  stage.addEventListener('pointermove', e => {
+    const r = stage.getBoundingClientRect();
+    stage.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5) * 16 + 'px');
+    stage.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5) * 12 + 'px');
+  });
+
+  const setMode = m => {
+    phone.dataset.mode = m;
+    Object.keys(views).forEach(k => views[k].classList.toggle('on', k === m));
+  };
+
+  let raf = 0;
+  function start() {
+    cancelAnimationFrame(raf);
+    setMode('scan');
+    const t0 = performance.now();
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / 5600);
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const p = 98 * e;
+      ring(p);
+      score.textContent = Math.round(p);
+      scoreLab.textContent = k < .97 ? 'сканирование' : 'норма';
+      document.getElementById('barFill').style.transform = `scaleX(${k.toFixed(4)})`;
+      document.getElementById('s1').classList.toggle('on', k > .08);
+      document.getElementById('s2').classList.toggle('on', k > .42);
+      document.getElementById('s3').classList.toggle('on', k > .74);
+      document.getElementById('calTitle').textContent = k < .1 ? 'Сядьте ровно' : k < .97 ? 'Сканируем осанку' : 'Готово';
+      if (k < 1) raf = requestAnimationFrame(tick); else finish();
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  function finish() {
+    setMode('done');
+    ring(98); score.textContent = '98'; scoreLab.textContent = 'индекс осанки';
+  }
+  document.getElementById('start').onclick = start;
+  document.getElementById('cancel').onclick = () => { cancelAnimationFrame(raf); setMode('idle'); ring(96); score.textContent = '96'; scoreLab.textContent = 'индекс осанки'; };
+  document.getElementById('again').onclick = () => { setMode('idle'); ring(96); score.textContent = '96'; scoreLab.textContent = 'индекс осанки'; };
+})();
+</script>
+</body>
+</html>

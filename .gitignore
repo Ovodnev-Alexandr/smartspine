@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Личные настройки и калибровка
+config.json
+
+# Логи
+logs/
+
+# Готовый Electron-runtime (скачивается отдельно / лежит в релизе)
+desktop/runtime/
+
+# Артефакты самотеста
+desktop/app/selftest*
+
+# Сборки/архивы
+dist/
+*.zip
+*.tmp
+
+# Презентация и внутренние документы
+presentation/
+
+# ОС
+Thumbs.db
+Desktop.ini
+.DS_Store

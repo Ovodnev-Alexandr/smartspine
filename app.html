@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartSpine</title>
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="apple-touch-icon" href="img/logo.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+  :root { --green:#0a5c36; --green-light:#1a8a4f; --green-glow:rgba(26,138,79,0.2); --bg:#f4f9f6; --red:#e63946; --gray:#e0e0e0; }
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+  body { font-family:'Inter',sans-serif; background:#dce6e0; display:flex; justify-content:center; align-items:center; min-height:100vh; overflow:hidden; }
+  .app-container { width:100%; max-width:420px; height:90vh; max-height:850px; background:var(--bg); border-radius:40px; box-shadow:0 30px 80px rgba(0,0,0,0.15), inset 0 0 0 2px rgba(255,255,255,0.5); position:relative; overflow:hidden; display:flex; flex-direction:column; }
+  #webgl-canvas { position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; transition:opacity 0.6s; }
+  #main-ui { position:absolute; top:0; left:0; width:100%; height:100%; z-index:10; display:flex; flex-direction:column; transition:opacity 0.4s; padding-bottom:80px; }
+  .header { padding:25px 25px 10px; }
+  .brand { display:flex; align-items:center; gap:11px; }
+  .brand-logo { width:42px; height:42px; border-radius:12px; flex:none; box-shadow:0 6px 16px rgba(10,92,54,.18); }
+  .logo-text { font-size:1.5rem; font-weight:800; color:var(--green); letter-spacing:-0.5px; }
+  .safety-badge { display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.85); backdrop-filter:blur(10px); padding:12px 18px; border-radius:16px; margin:15px 20px 0; box-shadow:0 4px 15px rgba(10,92,54,0.05); border:1px solid rgba(10,92,54,0.08); cursor:pointer; }
+  .safety-info { display:flex; align-items:center; gap:10px; }
+  .icon-chip { width:30px; height:30px; flex:none; border-radius:50%; background:var(--green); display:grid; place-items:center; }
+  .icon-chip svg { width:17px; height:17px; }
+  .safety-icon { width:24px; height:24px; fill:var(--green); }
+  .safety-text { font-size:0.85rem; font-weight:600; color:var(--green); }
+  .safety-link { font-size:0.75rem; color:#6b8f7b; font-weight:500; }
+  .gauge-container { margin-top:20px; display:flex; justify-content:center; }
+  .gauge { width:190px; height:190px; border-radius:50%; border:3px solid transparent; border-top-color:var(--green); border-right-color:var(--green); transform:rotate(-45deg); position:relative; display:flex; align-items:center; justify-content:center; box-shadow:0 0 40px var(--green-glow); background:rgba(255,255,255,0.5); backdrop-filter:blur(8px); animation:gaugeGlow 4s infinite; }
+  .gauge-inner { position:absolute; width:100%; height:100%; transform:rotate(45deg); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .gauge-value { font-size:4rem; font-weight:800; color:var(--green); line-height:1; }
+  .gauge-label { font-size:0.7rem; text-transform:uppercase; letter-spacing:1px; color:#6b8f7b; margin-top:5px; }
+  .stats-row { display:flex; justify-content:space-around; margin-top:auto; padding:20px 25px; border-bottom:1px solid rgba(10,92,54,0.1); background:rgba(255,255,255,0.7); backdrop-filter:blur(10px); }
+  .stat-item { display:flex; flex-direction:column; align-items:center; }
+  .stat-value { font-size:1.1rem; font-weight:800; color:var(--green); }
+  .stat-name { font-size:0.65rem; color:#6b8f7b; text-transform:uppercase; margin-top:4px; letter-spacing:0.5px; }
+  .action-area { padding:25px; background:rgba(255,255,255,0.7); backdrop-filter:blur(10px); }
+  .btn-main { width:100%; background:var(--green); color:#fff; border:none; padding:18px; border-radius:16px; font-size:1rem; font-weight:600; cursor:pointer; transition:all 0.4s; box-shadow:0 10px 20px rgba(10,92,54,0.25); display:flex; justify-content:center; align-items:center; gap:10px; }
+  .btn-main:hover { background:var(--green-light); transform:translateY(-3px); }
+  .bottom-nav { position:absolute; bottom:0; left:0; width:100%; display:flex; justify-content:space-around; padding:15px 10px 25px; background:rgba(255,255,255,0.95); backdrop-filter:blur(15px); border-top:1px solid rgba(10,92,54,0.1); z-index:50; border-radius:0 0 40px 40px; }
+  .nav-item { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; opacity:0.4; transition:all 0.3s; }
+  .nav-item.active { opacity:1; transform:translateY(-2px); }
+  .nav-icon { width:24px; height:24px; fill:var(--green); }
+  .nav-text { font-size:0.65rem; font-weight:600; color:var(--green); }
+  .tab-content { position:absolute; top:0; left:0; width:100%; height:calc(100% - 80px); background:rgba(244,249,246,0.85); backdrop-filter:blur(12px); z-index:20; display:flex; flex-direction:column; transform:translateY(100%); transition:transform 0.5s, opacity 0.5s; padding-top:80px; opacity:0; pointer-events:none; }
+  .tab-content.active { transform:translateY(0); opacity:1; pointer-events:all; }
+  .tab-header { padding:0 25px 20px; font-size:1.8rem; font-weight:800; color:var(--green); }
+  .tab-body { padding:0 25px; overflow-y:auto; flex-grow:1; }
+  .list-item { background:rgba(255,255,255,0.9); padding:15px; border-radius:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 15px rgba(0,0,0,0.03); border:1px solid rgba(10,92,54,0.05); }
+  .list-item h4 { font-size:0.9rem; color:var(--green); }
+  .list-item p { font-size:0.75rem; color:#6b8f7b; margin-top:4px; }
+  .list-badge { background:var(--green); color:#fff; padding:6px 12px; border-radius:10px; font-size:0.75rem; font-weight:600; cursor:pointer; }
+  .list-badge:active { transform:scale(0.9); }
+  .chart-container { height:210px; display:flex; align-items:stretch; justify-content:space-between; gap:6px; padding-top:26px; margin-bottom:12px; }
+  .bar-item { flex:1; display:flex; flex-direction:column; align-items:center; min-width:0; cursor:pointer; }
+  .bar-track { width:100%; flex:1; display:flex; align-items:flex-end; }
+  .bar { width:100%; border-radius:8px 8px 0 0; position:relative; transition:transform .25s, box-shadow .25s, filter .25s; transform-origin:bottom; }
+  .bar::after { content:attr(data-val); position:absolute; top:-19px; left:50%; transform:translateX(-50%); font-size:0.68rem; font-weight:700; color:#0a5c36; opacity:0.8; white-space:nowrap; }
+  .bar-item:hover .bar, .bar-item.active .bar { filter:brightness(1.08); box-shadow:0 0 16px rgba(26,138,79,0.38); transform:scaleX(1.08); }
+  .bar-item[data-day="Пн"] .bar { background:#d8f3dc; }
+  .bar-item[data-day="Вт"] .bar { background:#b7e4c7; }
+  .bar-item[data-day="Ср"] .bar { background:#95d5b2; }
+  .bar-item[data-day="Чт"] .bar { background:#74c69d; }
+  .bar-item[data-day="Пт"] .bar { background:#52b788; }
+  .bar-item[data-day="Сб"] .bar { background:#40916c; }
+  .bar-item[data-day="Вс"] .bar { background:#1b4332; }
+  .bar-day { margin-top:8px; font-size:0.72rem; font-weight:600; color:#6b8f7b; transition:color .25s; }
+  .bar-item.active .bar-day { color:#0a5c36; }
+  .progress-info { text-align:center; color:#333; font-size:0.9rem; background:#fff; padding:14px 15px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.05); min-height:70px; display:flex; flex-direction:column; justify-content:center; transition:opacity .25s; }
+  .progress-info span { font-size:0.82rem; color:#555; margin-top:5px; display:inline-block; }
+  .progress-label { text-align:center; font-size:0.8rem; color:#6b8f7b; margin-top:10px; font-weight:600; }
+  .settings-section { background:#fff; border-radius:20px; padding:15px 20px; margin-bottom:20px; box-shadow:0 4px 15px rgba(0,0,0,0.03); }
+  .settings-section h3 { font-size:0.8rem; text-transform:uppercase; color:#6b8f7b; margin-bottom:15px; letter-spacing:1px; }
+  .settings-note { font-size:0.75rem; color:#6b8f7b; font-weight:600; }
+  .settings-actions { display:flex; gap:10px; margin-top:14px; }
+  .settings-actions button { flex:1; border:0; border-radius:12px; padding:12px; font-family:inherit; font-size:0.85rem; font-weight:600; cursor:pointer; background:#eef5f0; color:var(--green); }
+  .settings-actions button.danger { background:#fdecec; color:#c0392b; }
+  .toggle-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f0f0f0; }
+  .toggle-row:last-child { border-bottom:none; }
+  .toggle-label { font-size:0.95rem; font-weight:600; color:var(--green); }
+  .toggle-desc { font-size:0.7rem; color:#999; margin-top:2px; }
+  .toggle-switch { position:relative; display:inline-block; width:42px; height:24px; flex-shrink:0; }
+  .toggle-switch input { opacity:0; width:0; height:0; }
+  .slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:var(--gray); transition:.3s; border-radius:24px; }
+  .slider:before { position:absolute; content:""; height:18px; width:18px; left:3px; bottom:3px; background-color:white; transition:.3s; border-radius:50%; }
+  input:checked + .slider { background-color:var(--green); }
+  input:checked + .slider:before { transform:translateX(18px); }
+  .ex-modal, .privacy-modal, .safety-modal { position:absolute; top:0; left:0; width:100%; height:100%; z-index:100; background:rgba(0,0,0,0.6); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.4s; }
+  .ex-modal.active, .privacy-modal.active, .safety-modal.active { opacity:1; pointer-events:all; }
+  .ex-card, .privacy-card, .safety-card { width:90%; max-width:360px; background:#fff; border-radius:30px; padding:30px 20px; box-shadow:0 20px 50px rgba(10,92,54,0.2); position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .ex-photo { width:100%; height:170px; border-radius:20px; overflow:hidden; background:#f2f7f4; margin-bottom:16px; }
+  .ex-photo img { width:100%; height:100%; object-fit:contain; display:block; }
+  .btn-start-ex { width:100%; background:var(--green); color:#fff; border:none; padding:18px; border-radius:16px; font-size:1.1rem; font-weight:600; cursor:pointer; box-shadow:0 10px 20px rgba(10,92,54,0.25); margin-top:16px; }
+  .btn-start-ex:hover { background:var(--green-light); }
+  .timer-circle { width:70px; height:70px; border-radius:50%; border:3px solid #f0f7f3; border-top-color:var(--green); border-right-color:var(--green); display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:800; color:var(--green); position:absolute; top:-15px; right:20px; background:#fff; z-index:10; box-shadow:0 5px 15px rgba(0,0,0,0.08); transform:rotate(-45deg); }
+  .timer-inner { transform:rotate(45deg); }
+  .ex-active-img-box { width:100%; height:220px; margin-bottom:20px; position:relative; display:flex; justify-content:center; align-items:center; border-radius:20px; overflow:hidden; background:#f2f7f4; }
+  .ex-active-img-box img { width:100%; height:100%; object-fit:contain; display:block; }
+  .ex-active-img-box video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block; }
+  .ex-text-content { z-index:10; width:100%; margin-bottom:20px; }
+  .ex-title { font-size:1.5rem; font-weight:800; color:var(--green); margin-bottom:10px; }
+  .ex-instruction { font-size:0.9rem; color:#6b8f7b; line-height:1.5; padding:0 10px; }
+  .ex-help { align-self:flex-end; width:26px; height:26px; margin:-14px 8px 0 0; padding:0; border:0; border-radius:50%; background:#f1f1f1; color:#a3a3a3; cursor:pointer; display:grid; place-items:center; transition:background .2s; }
+  .ex-help:hover { background:#e9e9e9; }
+  .ex-help svg { width:12px; height:12px; stroke:currentColor; fill:none; }
+  .btn-close { background:transparent; border:2px solid var(--red); color:var(--red); padding:10px 30px; border-radius:20px; font-weight:600; cursor:pointer; font-size:0.9rem; }
+  .btn-close:hover { background:var(--red); color:#fff; }
+  #exercise-score-container { display:none; width:100%; margin:28px 0 15px; text-align:center; background:#f0f7f3; border-radius:12px; padding:10px; border:1px solid #d8ebe1; }
+  #exercise-score-container .score-title { font-size:0.75rem; color:#6b8f7b; text-transform:uppercase; font-weight:600; letter-spacing:1px; }
+  #exercise-score-val { font-size:2rem; font-weight:800; color:var(--green); line-height:1; }
+  .privacy-title, .safety-modal-title { font-size:1.3rem; font-weight:800; color:var(--green); margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .privacy-text, .safety-modal-text { font-size:0.8rem; color:#444; line-height:1.6; margin-bottom:20px; text-align:left; }
+  .privacy-text a, .safety-modal-text a { color:var(--green); font-weight:600; text-decoration:underline; }
+  .safety-modal-text ul { padding-left:20px; margin-top:10px; }
+  .safety-modal-text li { margin-bottom:8px; }
+  .safety-card { max-height:84vh; }
+  .safety-modal-text { width:100%; max-height:58vh; overflow-y:auto; padding-right:6px; }
+  .safety-modal-text p { margin-bottom:10px; }
+  .safety-modal-text h4 { font-size:0.85rem; color:var(--green); margin:14px 0 6px; }
+  .safety-note { font-size:0.72rem; color:#8a9a90; font-style:italic; margin-top:12px; }
+  .privacy-buttons { display:flex; gap:10px; width:100%; }
+  .privacy-btn, .safety-btn-close { flex:1; padding:12px; border-radius:12px; font-weight:600; cursor:pointer; border:none; }
+  .privacy-btn.agree, .safety-btn-close { background:var(--green); color:#fff; }
+  .privacy-btn.cancel { background:#eee; color:#555; }
+  .calib-modal { position:absolute; top:0; left:0; width:100%; height:100%; z-index:110; background:#000; display:flex; flex-direction:column; opacity:0; pointer-events:none; transition:opacity 0.5s; }
+  .calib-modal.active { opacity:1; pointer-events:all; }
+  #camera-feed { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); opacity:0.8; display:none; }
+  #fake-camera { position:absolute; top:0; left:0; width:100%; height:100%; display:block; }
+  .calib-overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:radial-gradient(circle, transparent 40%, rgba(0,0,0,0.85) 100%); }
+  .scanner-line { position:absolute; width:100%; height:4px; background:var(--green); box-shadow:0 0 30px var(--green); top:0; animation:scan 2.5s infinite; }
+  .calib-ui { position:absolute; bottom:50px; width:100%; text-align:center; z-index:10; }
+  .calib-percent { font-size:3rem; font-weight:800; color:#fff; }
+  .calib-status { font-size:1.1rem; color:#fff; margin-top:5px; font-weight:600; }
+  .cam-error { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; text-align:center; background:#f2f7f4; }
+  .cam-error svg { width:34px; height:34px; stroke:#9db3a7; fill:none; stroke-width:1.6; }
+  .cam-error-text { font-size:0.8rem; color:#5d7166; line-height:1.45; }
+  .cam-retry { border:0; border-radius:12px; padding:10px 20px; background:var(--green); color:#fff; font-family:inherit; font-size:0.8rem; font-weight:600; cursor:pointer; }
+  .cam-hint { position:absolute; left:0; right:0; bottom:10px; text-align:center; font-size:0.72rem; color:#fff; background:rgba(10,92,54,.55); padding:5px 0; }
+  .calib-retry { display:none; margin:16px auto 0; border:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.12); color:#fff; padding:10px 22px; border-radius:12px; font-family:inherit; font-size:0.9rem; font-weight:600; cursor:pointer; }
+  .posture-alert { position:fixed; left:0; right:0; bottom:0; height:25vh; min-height:130px; max-height:240px; z-index:9999; padding:22px 24px; border-radius:26px 26px 0 0; background:#fff; border-top:4px solid #e0a33a; box-shadow:0 -18px 50px rgba(10,92,54,.22); display:flex; flex-direction:column; justify-content:center; transform:translateY(105%); pointer-events:none; transition:transform .45s; }
+  .posture-alert.show { transform:translateY(0); pointer-events:auto; }
+  .pa-top { display:flex; align-items:center; gap:12px; max-width:460px; width:100%; margin:0 auto; }
+  .pa-icon { width:38px; height:38px; border-radius:50%; background:#fdf3e2; display:grid; place-items:center; flex:none; }
+  .pa-icon svg { width:20px; height:20px; stroke:#c8871a; fill:none; }
+  .pa-title { font-size:1.05rem; font-weight:800; color:var(--green); }
+  .pa-sub { font-size:.75rem; color:#6b8f7b; margin-top:3px; }
+  .pa-hide { position:absolute; right:12px; top:12px; width:26px; height:26px; border:0; border-radius:50%; background:#f4f9f6; color:#6b8f7b; cursor:pointer; }
+  @keyframes scan { 0% { top:0; opacity:0; } 10% { opacity:1; } 90% { opacity:1; } 100% { top:100%; opacity:0; } }
+  @keyframes gaugeGlow { 0%,100% { box-shadow:0 0 30px rgba(26,138,79,0.15); } 50% { box-shadow:0 0 50px rgba(26,138,79,0.4); } }
+</style>
+<script type="module">
+  import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/vision_bundle.mjs";
+  window.FilesetResolver = FilesetResolver;
+  window.PoseLandmarker = PoseLandmarker;
+</script>
+</head>
+<body>
+
+<div class="app-container">
+  <div id="webgl-canvas"></div>
+
+  <div class="posture-alert" id="posture-alert">
+    <button class="pa-hide" id="pa-hide">✕</button>
+    <div class="pa-top">
+      <div class="pa-icon"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M6 21v-4a6 6 0 0 1 12 0v4"/></svg></div>
+      <div><div class="pa-title">Исправьте осанку</div><div class="pa-sub" id="pa-sub">Вы сутулитесь</div></div>
+    </div>
+  </div>
+
+  <div id="main-ui">
+    <div class="header brand"><img class="brand-logo" src="img/logo.png" alt="SmartSpine"><div class="logo-text">SmartSpine</div></div>
+    <div class="safety-badge" id="open-safety">
+      <div class="safety-info">
+        <span class="icon-chip"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 8.1-7 9-4.1-.9-7-4.8-7-9V6l7-3z"/></svg></span>
+        <span class="safety-text">Безопасность упражнений</span>
+      </div>
+      <span class="safety-link">Подробнее →</span>
+    </div>
+    <div class="gauge-container">
+      <div class="gauge"><div class="gauge-inner">
+        <div class="gauge-value" id="gauge-value">96</div>
+        <div class="gauge-label">Индекс осанки</div>
+      </div></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-value" id="st-state">Онлайн</span><span class="stat-name">камера</span></div>
+      <div class="stat-item"><span class="stat-value" id="st-tilt">0.4°</span><span class="stat-name">наклон спины</span></div>
+      <div class="stat-item"><span class="stat-value">21 день</span><span class="stat-name">ровной осанки</span></div>
+    </div>
+    <div class="action-area">
+      <button class="btn-main" id="start-calib">Начать калибровку <span>→</span></button>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-exercises">
+    <div class="tab-header">Упражнения</div>
+    <div class="tab-body">
+      <div class="list-item"><div><h4>Разминка шеи</h4><p>Наклоны к плечу с контролем позы</p></div><div class="list-badge" onclick="openPreview('neck')">Начать</div></div>
+      <div class="list-item"><div><h4>Кошачья поза</h4><p>Мобилизация позвоночника</p></div><div class="list-badge" onclick="openPreview('cat')">Начать</div></div>
+      <div class="list-item"><div><h4>Планка</h4><p>Укрепление глубоких мышц кора</p></div><div class="list-badge" onclick="openPreview('plank')">Начать</div></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-progress">
+    <div class="tab-header">Прогресс</div>
+    <div class="tab-body">
+      <div class="chart-container" id="week-chart">
+        <div class="bar-item" data-day="Пн" data-info="День 1: Сильная боль в шее. Осанка нарушена.">
+          <div class="bar-track"><div class="bar" data-val="45%" style="height:45%"></div></div>
+          <div class="bar-day">Пн</div>
+        </div>
+        <div class="bar-item" data-day="Вт" data-info="День 2: Начали выполнять упражнения. Боль стихает.">
+          <div class="bar-track"><div class="bar" data-val="60%" style="height:60%"></div></div>
+          <div class="bar-day">Вт</div>
+        </div>
+        <div class="bar-item" data-day="Ср" data-info="День 3: Мышцы привыкают к правильному положению.">
+          <div class="bar-track"><div class="bar" data-val="75%" style="height:75%"></div></div>
+          <div class="bar-day">Ср</div>
+        </div>
+        <div class="bar-item" data-day="Чт" data-info="День 4: Заметное улучшение. Спина держится ровнее.">
+          <div class="bar-track"><div class="bar" data-val="85%" style="height:85%"></div></div>
+          <div class="bar-day">Чт</div>
+        </div>
+        <div class="bar-item" data-day="Пт" data-info="День 5: Отличный результат! Минимум дискомфорта.">
+          <div class="bar-track"><div class="bar" data-val="90%" style="height:90%"></div></div>
+          <div class="bar-day">Пт</div>
+        </div>
+        <div class="bar-item" data-day="Сб" data-info="День 6: Осанка стабильна. Усталость меньше.">
+          <div class="bar-track"><div class="bar" data-val="95%" style="height:95%"></div></div>
+          <div class="bar-day">Сб</div>
+        </div>
+        <div class="bar-item active" data-day="Вс" data-info="День 7: Идеальный день! Проблемы исправлены. Осанка под контролем!">
+          <div class="bar-track"><div class="bar" data-val="98%" style="height:98%"></div></div>
+          <div class="bar-day">Вс</div>
+        </div>
+      </div>
+      <div class="progress-label">Прогноз за неделю · наведите на столбик для деталей</div>
+      <div class="progress-info" style="margin-top:12px;" id="progress-text"><strong>Вс</strong><span>День 7: Идеальный день! Проблемы исправлены. Осанка под контролем!</span></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-profile">
+    <div class="tab-header">Настройки</div>
+    <div class="tab-body">
+      <div class="settings-section"><h3>Работа приложения</h3>
+        <div class="toggle-row"><div><div class="toggle-label">Фоновый режим</div><div class="toggle-desc">Следить за осанкой при свернутом окне</div></div>
+          <label class="toggle-switch"><input type="checkbox" id="toggle-bg" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><div><div class="toggle-label">Автозапуск с Windows</div><div class="toggle-desc">Открывать SmartSpine при входе в систему</div></div>
+          <label class="toggle-switch"><input type="checkbox" id="toggle-autostart"><span class="slider"></span></label></div>
+        <div class="toggle-row"><div><div class="toggle-label">Работа в трее</div><div class="toggle-desc">При закрытии окна слежение продолжается</div></div>
+          <span class="settings-note">Вкл.</span></div>
+        <div class="settings-actions">
+          <button id="btn-hide">Свернуть в трей</button>
+          <button id="btn-quit" class="danger">Выход</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" data-tab="main"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0a5c36"/><circle cx="12" cy="7.2" r="1.7" fill="#fff"/><path d="M12 10v6M8.6 12.4h6.8M9.6 19h4.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span class="nav-text">Осанка</span></div>
+    <div class="nav-item" data-tab="exercises"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14 4.14 5.57 2 7.71 3.43 9.14 2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22 14.86 20.57z"/></svg><span class="nav-text">Упражнения</span></div>
+    <div class="nav-item" data-tab="progress"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14z"/></svg><span class="nav-text">Прогресс</span></div>
+    <div class="nav-item" data-tab="profile"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg><span class="nav-text">Настройки</span></div>
+  </div>
+
+  <div id="exercise-preview-modal" class="ex-modal">
+    <div class="ex-card">
+      <div class="ex-photo"><img id="preview-img" alt=""></div>
+      <div class="ex-title" id="preview-title" style="margin-bottom:15px;">Упражнение</div>
+      <div class="ex-instruction" id="preview-instruction" style="margin-bottom:12px; font-size:1rem; color:#444; text-align:left;">Инструкция...</div>
+      <button class="ex-help" id="ex-help-btn" title="Чем помогает и безопасность" aria-label="Чем помогает и безопасность">
+        <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11.2v5M12 7.8v.4"/></svg>
+      </button>
+      <button class="btn-start-ex" id="btn-start-active">Старт</button>
+    </div>
+  </div>
+
+  <div id="exercise-active-modal" class="ex-modal">
+    <div class="ex-card">
+      <div class="timer-circle"><div class="timer-inner" id="ex-timer">30</div></div>
+      <div id="exercise-score-container">
+        <div class="score-title">Правильность выполнения</div>
+        <div id="exercise-score-val">0%</div>
+      </div>
+      <div class="ex-active-img-box" id="active-img-box"></div>
+      <div class="ex-text-content">
+        <div class="ex-title" id="active-title">Упражнение</div>
+        <div class="ex-instruction" id="active-instruction">Выполняйте...</div>
+      </div>
+      <button class="btn-close" onclick="closeExercise()">Прервать</button>
+    </div>
+  </div>
+
+  <div id="privacy-modal" class="privacy-modal">
+    <div class="privacy-card">
+      <div class="privacy-title">Согласие на обработку данных</div>
+      <div class="privacy-text">Для анализа используется <strong>Google MediaPipe Pose</strong>. Видео обрабатывается локально.</div>
+      <div class="privacy-buttons">
+        <button class="privacy-btn cancel" id="privacy-cancel">Отмена</button>
+        <button class="privacy-btn agree" id="privacy-agree">Согласен</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="safety-modal" class="safety-modal">
+    <div class="safety-card">
+      <div class="safety-modal-title">Безопасность упражнений</div>
+      <div class="safety-modal-text">
+        <p>Рекомендации основаны на принципах физиотерапии: <strong>плавность, регулярность и отсутствие боли</strong>. Резкие попытки «выпрямиться силой» могут вызвать мышечный спазм и нарушить естественные изгибы позвоночника.</p>
+
+        <h4>Ключевые принципы</h4>
+        <ul>
+          <li>Движения медленные, без рывков и резких амплитуд.</li>
+          <li>Лёгкое напряжение — нормально. Острая боль — сигнал остановиться.</li>
+          <li>Эффект даёт укрепление мышц и регулярность, а не насильственное удержание позы.</li>
+          <li>Дышите ровно, не задерживайте дыхание.</li>
+          <li>При грыже, протрузии, травме или после операции — сначала консультация врача.</li>
+        </ul>
+
+        <h4>Ровная осанка за компьютером</h4>
+        <p>Осанка за ПК — это не «стоять по струнке», а нейтральное положение тела и регулярное движение. Основные правила:</p>
+        <ul>
+          <li>Верх монитора — на уровне глаз или чуть ниже, расстояние до экрана 50–70 см.</li>
+          <li>Стопы полностью на полу, колени под углом около 90°, бёдра параллельны полу.</li>
+          <li>Локти под углом около 90°, плечи расслаблены, запястья не провисают.</li>
+          <li>Поясница опирается на спинку кресла, подбородок слегка подтянут.</li>
+          <li>Каждые 30–45 минут — перерыв 2–3 минуты: встать, размяться, пройтись.</li>
+          <li>Правило 20–20–20: каждые 20 минут смотреть 20 секунд на объект в 6 метрах.</li>
+          <li>Меняйте позу и положение ног, не сидите неподвижно часами.</li>
+        </ul>
+
+        <h4>Официальные рекомендации и исследования</h4>
+        <ul>
+          <li><a href="https://www.who.int/publications/i/item/9789240015128" target="_blank" rel="noopener">ВОЗ. Guidelines on physical activity and sedentary behaviour (2020)</a> — 150–300 минут умеренной активности в неделю и меньше времени в сидячем положении.</li>
+          <li><a href="https://www.osha.gov/etools/computer-workstations" target="_blank" rel="noopener">OSHA. Computer Workstations eTool</a> — эргономика рабочего места и организация перерывов.</li>
+          <li><a href="https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/office-ergonomics/art-20046169" target="_blank" rel="noopener">Mayo Clinic. Office ergonomics: Your how-to guide</a> — положение монитора, кресла и стола.</li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7056483/" target="_blank" rel="noopener">Систематический обзор 22 клинических испытаний</a> (1 209 участников): корректирующие упражнения не причиняют вреда; эффект выше при занятиях не менее 6 недель по 3 раза в неделю.</li>
+          <li><a href="https://core.ac.uk/download/555438203.pdf" target="_blank" rel="noopener">12-недельная программа корректирующих упражнений</a> (18–25 лет): безопасность и эффективность подтверждены, побочных эффектов не зафиксировано.</li>
+        </ul>
+        <p class="safety-note">Материалы носят информационный характер и не заменяют консультацию врача.</p>
+      </div>
+      <button class="safety-btn-close" id="close-safety">Понятно</button>
+    </div>
+  </div>
+
+  <div id="ex-info-modal" class="privacy-modal">
+    <div class="privacy-card">
+      <div class="privacy-title">Чем помогает и безопасность</div>
+      <div class="privacy-text" id="ex-info-body"></div>
+      <div class="privacy-buttons"><button class="privacy-btn agree" id="ex-info-close">Понятно</button></div>
+    </div>
+  </div>
+
+  <div class="calib-modal" id="calib-modal">
+    <video id="camera-feed" autoplay playsinline muted></video>
+    <canvas id="fake-camera"></canvas>
+    <div class="calib-overlay"><div class="scanner-line"></div></div>
+    <div class="calib-ui">
+      <div class="calib-percent" id="calib-percent">0%</div>
+      <div class="calib-status" id="calib-status">Анализ...</div>
+      <button class="calib-retry" id="calib-retry">Повторить</button>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // ---------- 3D фон: позвоночник с дисками и листьями ----------
+  // На слабых ПК 3D не обязателен: если WebGL недоступен, фон просто отключается.
+  let onMain = true;
+  let uiHidden = false;
+  let scene3d = null, cam3d = null, renderer3d = null, clock3d = null;
+  let spine = null, pl3d = null;
+  const leaves3d = [];
+  let raf3d = 0;
+  const container = document.getElementById('webgl-canvas');
+
+  function stop3d() {
+    if (raf3d) { cancelAnimationFrame(raf3d); raf3d = 0; }
+  }
+
+  function start3d() {
+    if (!renderer3d || raf3d || document.hidden || !onMain || uiHidden) return;
+    raf3d = requestAnimationFrame(animate3d);
+  }
+
+  function animate3d() {
+    raf3d = 0;
+    if (!renderer3d || document.hidden || !onMain || uiHidden) return;
+    raf3d = requestAnimationFrame(animate3d);
+    const time = clock3d.getElapsedTime();
+    spine.rotation.y = Math.sin(time * 0.4) * 0.2;
+    spine.position.y = Math.sin(time * 1.2) * 0.15;
+    pl3d.intensity = 1.5 + Math.sin(time * 1.5) * 0.4;
+    leaves3d.forEach(leaf => {
+      leaf.position.y -= leaf.userData.speedY;
+      leaf.position.x += Math.sin(time * 1.5 + leaf.userData.offset) * 0.008;
+      leaf.rotation.z += leaf.userData.rotSpeed;
+      leaf.rotation.x += leaf.userData.rotSpeed * 0.5;
+      if (leaf.position.y < -15) {
+        leaf.position.y = 15; leaf.position.x = (Math.random() - 0.5) * 25; leaf.position.z = (Math.random() - 0.5) * 20 - 5;
+      }
+    });
+    renderer3d.render(scene3d, cam3d);
+  }
+
+  function init3d() {
+    if (!window.THREE) return;
+    scene3d = new THREE.Scene();
+    scene3d.fog = new THREE.FogExp2(0xf4f9f6, 0.03);
+    cam3d = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+    cam3d.position.set(0, 0, 12);
+    renderer3d = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+    renderer3d.setSize(container.clientWidth, container.clientHeight);
+    renderer3d.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer3d.domElement);
+
+    scene3d.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const dl = new THREE.DirectionalLight(0xffffff, 0.8); dl.position.set(5, 10, 7); scene3d.add(dl);
+    pl3d = new THREE.PointLight(0x0a5c36, 1.5, 20); pl3d.position.set(-5, -5, 5); scene3d.add(pl3d);
+
+    spine = new THREE.Group(); scene3d.add(spine);
+    const sm = new THREE.MeshStandardMaterial({ color: 0x1a8a4f, roughness: 0.2, metalness: 0.5, emissive: 0x0a5c36, emissiveIntensity: 0.1 });
+    const discMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.8 });
+    for (let i = 0; i < 14; i++) {
+      const t = i / 13, y = (t - 0.5) * 10, x = Math.sin(t * Math.PI * 2) * 1.5;
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.5, 16), sm);
+      m.position.set(x, y, 0); m.rotation.z = Math.cos(t * Math.PI * 2) * 0.5; spine.add(m);
+      if (i < 13) {
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 16), discMat);
+        disc.position.set(x, y + 0.35, 0); disc.rotation.z = Math.cos(t * Math.PI * 2) * 0.5; spine.add(disc);
+      }
+    }
+
+    function getLeafTexture1() {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#2a9d5c'; ctx.beginPath(); ctx.ellipse(32, 32, 12, 28, Math.PI / 4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1a8a4f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(20, 44); ctx.lineTo(44, 20); ctx.stroke();
+      return new THREE.CanvasTexture(c);
+    }
+    function getLeafTexture2() {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0a5c36';
+      ctx.beginPath(); ctx.moveTo(32, 5); ctx.quadraticCurveTo(60, 30, 32, 60); ctx.quadraticCurveTo(4, 30, 32, 5); ctx.fill();
+      ctx.strokeStyle = '#d8f3dc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(32, 10); ctx.lineTo(32, 55); ctx.stroke();
+      return new THREE.CanvasTexture(c);
+    }
+    const leafMat1 = new THREE.MeshStandardMaterial({ map: getLeafTexture1(), transparent: true, side: THREE.DoubleSide, roughness: 0.6, depthWrite: false });
+    const leafMat2 = new THREE.MeshStandardMaterial({ map: getLeafTexture2(), transparent: true, side: THREE.DoubleSide, roughness: 0.6, depthWrite: false });
+
+    for (let i = 0; i < 40; i++) {
+      const leaf = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), Math.random() > 0.5 ? leafMat1 : leafMat2);
+      leaf.position.set((Math.random() - 0.5) * 25, (Math.random() - 0.5) * 25, (Math.random() - 0.5) * 20 - 5);
+      leaf.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      leaf.userData = { speedY: 0.01 + Math.random() * 0.02, offset: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.01, scale: 0.5 + Math.random() * 0.5 };
+      leaf.scale.setScalar(leaf.userData.scale);
+      scene3d.add(leaf); leaves3d.push(leaf);
+    }
+
+    clock3d = new THREE.Clock();
+    start3d();
+    window.addEventListener('resize', () => {
+      cam3d.aspect = container.clientWidth / container.clientHeight;
+      cam3d.updateProjectionMatrix();
+      renderer3d.setSize(container.clientWidth, container.clientHeight);
+    });
+  }
+
+  try { init3d(); } catch (e) { console.warn('3D background disabled:', e); container.style.display = 'none'; }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop3d(); else start3d(); });
+
+  // ---------- Навигация ----------
+  const navItems = document.querySelectorAll('.nav-item');
+  const tabs = document.querySelectorAll('.tab-content');
+  const mainUI = document.getElementById('main-ui');
+  const canvas = document.getElementById('webgl-canvas');
+  navItems.forEach(item => item.addEventListener('click', () => {
+    navItems.forEach(n => n.classList.remove('active'));
+    tabs.forEach(t => t.classList.remove('active'));
+    item.classList.add('active');
+    const id = item.getAttribute('data-tab');
+    onMain = id === 'main';
+    if (id === 'main') {
+      mainUI.style.opacity = '1'; mainUI.style.pointerEvents = 'all'; canvas.style.opacity = '1';
+      start3d();
+    } else {
+      mainUI.style.opacity = '0'; mainUI.style.pointerEvents = 'none'; canvas.style.opacity = '0.3';
+      document.getElementById('tab-' + id).classList.add('active');
+      stop3d();
+    }
+  }));
+
+  // ---------- Модалки ----------
+  const safetyModal = document.getElementById('safety-modal');
+  document.getElementById('open-safety').onclick = () => safetyModal.classList.add('active');
+  document.getElementById('close-safety').onclick = () => safetyModal.classList.remove('active');
+
+  // ---------- УПРАЖНЕНИЯ ----------
+  const previewModal = document.getElementById('exercise-preview-modal');
+  const activeModal = document.getElementById('exercise-active-modal');
+  const previewImg = document.getElementById('preview-img');
+  const previewTitle = document.getElementById('preview-title');
+  const previewInstruction = document.getElementById('preview-instruction');
+  const activeImgBox = document.getElementById('active-img-box');
+  const activeTitle = document.getElementById('active-title');
+  const activeInstruction = document.getElementById('active-instruction');
+  const exTimer = document.getElementById('ex-timer');
+  const scoreContainer = document.getElementById('exercise-score-container');
+  const scoreVal = document.getElementById('exercise-score-val');
+
+  let currentExType = '', exInterval, activeExerciseType = null;
+  const exercisesData = {
+    neck: { title: "Разминка шеи", instr: "Медленно наклоняйте голову к правому плечу, затем к левому. Следите за индикатором правильности. Спина прямая.", imgSrc: "img/neck.jpg",
+      help: "Снимает напряжение с шеи и плеч, помогает держать голову ровно за компьютером.",
+      safe: "Движения плавные, без рывков. При боли в шее не давите через силу." },
+    cat: { title: "Кошачья поза", instr: "На вдохе округлите спину вверх, на выдохе прогнитесь. Дышите ровно.", imgSrc: "img/cat.jpg",
+      help: "Мобилизует позвоночник и снимает скованность в пояснице.",
+      safe: "Не прогибайтесь слишком глубоко. При боли в спине уменьшите амплитуду." },
+    plank: { title: "Планка", instr: "Упритесь локтями и носками в пол. Держите тело ровно, не прогибайте поясницу.", imgSrc: "img/plank.jpg",
+      help: "Укрепляет мышцы кора и спины — помогает удерживать ровную осанку.",
+      safe: "Держите поясницу ровно, без провисания. При дискомфорте завершите упражнение." }
+  };
+
+  const infoModal = document.getElementById('ex-info-modal');
+  const infoBody = document.getElementById('ex-info-body');
+  document.getElementById('ex-help-btn').onclick = () => infoModal.classList.add('active');
+  document.getElementById('ex-info-close').onclick = () => infoModal.classList.remove('active');
+
+  window.openPreview = (type) => {
+    currentExType = type;
+    const d = exercisesData[type];
+    previewTitle.textContent = d.title;
+    previewInstruction.textContent = d.instr;
+    previewImg.src = d.imgSrc;
+    infoBody.innerHTML = '<b>Помогает.</b> ' + d.help + '<br><br><b>Безопасность.</b> ' + d.safe;
+    infoModal.classList.remove('active');
+    previewModal.classList.add('active');
+  };
+
+  document.getElementById('btn-start-active').onclick = () => {
+    previewModal.classList.remove('active');
+    startActivePhase();
+  };
+
+  function camMessage() {
+    const name = camErr && camErr.name || '';
+    if (name === 'NotAllowedError' || name === 'SecurityError') {
+      return 'Доступ к камере запрещён. Нажмите на замок (или значок камеры) в адресной строке, разрешите камеру и нажмите «Повторить».';
+    }
+    if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+      return 'Камера не найдена. Подключите камеру и нажмите «Повторить».';
+    }
+    if (name === 'NotReadableError' || name === 'AbortError') {
+      return 'Камера занята другим приложением. Закройте его и нажмите «Повторить».';
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return 'Браузер не поддерживает камеру. Откройте файл в Chrome.';
+    }
+    return 'Не удалось включить камеру. Нажмите «Повторить».';
+  }
+
+  function showCamError() {
+    activeImgBox.innerHTML = '<div class="cam-error">' +
+      '<svg viewBox="0 0 24 24"><path d="M3 7h4l2-2h6l2 2h4v12H3z"/><circle cx="12" cy="13" r="3.4"/><path d="M3 3l18 18"/></svg>' +
+      '<div class="cam-error-text">' + camMessage() + '</div>' +
+      '<button class="cam-retry" id="cam-retry">Повторить</button></div>';
+    const btn = document.getElementById('cam-retry');
+    if (btn) btn.onclick = () => retryActiveCamera();
+    scoreVal.textContent = '—';
+    scoreVal.style.color = '#6b8f7b';
+  }
+
+  async function retryActiveCamera() {
+    scoreVal.textContent = '...';
+    scoreVal.style.color = 'var(--green)';
+    activeImgBox.innerHTML = '<video id="ex-cam" muted playsinline autoplay></video>';
+    const ok = await startCamera();
+    if (!ok) { showCamError(); return; }
+    const exCam = document.getElementById('ex-cam');
+    if (exCam) { exCam.srcObject = stream; exCam.play().catch(()=>{}); }
+    const loaded = await ensurePose();
+    if (!loaded) { showCamError(); return; }
+    if (!rafId) loop();
+  }
+
+  function startActiveTimer() {
+    let timeLeft = 30;
+    exTimer.textContent = timeLeft;
+    clearInterval(exInterval);
+    exInterval = setInterval(() => {
+      timeLeft--;
+      exTimer.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(exInterval);
+        finishExercise();
+      }
+    }, 1000);
+  }
+
+  async function startActivePhase() {
+    const data = exercisesData[currentExType];
+    activeTitle.textContent = data.title;
+    activeInstruction.textContent = data.instr;
+    samples = [];
+    startActiveTimer();
+
+    if (currentExType !== 'neck') {
+      // Планка и «кошка» — без камеры, по фото-инструкции
+      activeExerciseType = 'other';
+      scoreContainer.style.display = 'none';
+      activeImgBox.innerHTML = `<img src="${data.imgSrc}" alt="${data.title}">`;
+      activeModal.classList.add('active');
+      return;
+    }
+
+    activeExerciseType = 'neck';
+    scoreContainer.style.display = 'block';
+    scoreVal.textContent = '...';
+    scoreVal.style.color = 'var(--green)';
+
+    // Для шеи — только живая камера, без фото
+    activeImgBox.innerHTML = '<video id="ex-cam" muted playsinline autoplay></video>';
+    activeModal.classList.add('active');
+
+    const ok = await startCamera();
+    if (!ok) { showCamError(); return; }
+
+    const exCam = document.getElementById('ex-cam');
+    if (exCam) { exCam.srcObject = stream; exCam.play().catch(()=>{}); }
+
+    const loaded = await ensurePose();
+    if (!loaded) {
+      scoreVal.textContent = '—';
+      activeInstruction.textContent = data.instr + ' (модель Pose не загрузилась — проверьте интернет)';
+      return;
+    }
+    if (!rafId) loop();
+  }
+
+  window.closeExercise = () => {
+    clearInterval(exInterval);
+    activeModal.classList.remove('active');
+    previewModal.classList.remove('active');
+    activeExerciseType = null;
+    scoreContainer.style.display = 'none';
+  };
+
+  function finishExercise() {
+    activeExerciseType = null;
+    activeTitle.textContent = "Завершено!";
+    activeInstruction.textContent = "Отличная работа. Спина скажет вам спасибо.";
+    activeImgBox.innerHTML = '<div style="font-size:5rem;text-align:center;">✅</div>';
+    scoreContainer.style.display = 'none';
+    setTimeout(() => closeExercise(), 2500);
+  }
+
+  // ---------- Камера и MediaPipe ----------
+  const startBtn = document.getElementById('start-calib');
+  const modal = document.getElementById('calib-modal');
+  const video = document.getElementById('camera-feed');
+  const fakeCanvas = document.getElementById('fake-camera');
+  const percentEl = document.getElementById('calib-percent');
+  const statusEl = document.getElementById('calib-status');
+  const privacyModal = document.getElementById('privacy-modal');
+  const calibRetry = document.getElementById('calib-retry');
+  const alertEl = document.getElementById('posture-alert'), paSub = document.getElementById('pa-sub');
+  const gaugeVal = document.getElementById('gauge-value'), stTilt = document.getElementById('st-tilt'), stState = document.getElementById('st-state');
+
+  let stream = null, landmarker = null, rafId = 0, lastT = 0, samples = [], camErr = null, camPromise = null;
+  let base = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem('ss_base') || 'null');
+    if (saved && typeof saved.neck === 'number' && typeof saved.tilt === 'number') {
+      // В ранних сборках просвет ухо–плечо считался с другим знаком
+      if (typeof saved.shrug === 'number' && saved.shrug < 0) saved.shrug = -saved.shrug;
+      base = saved;
+    }
+  } catch (e) {}
+  let mode = 'idle', progress = 0, progressInterval = null, badSince = 0, snoozeUntil = 0;
+
+  // ---------- Метрики осанки по большему числу точек ----------
+  // Используем нос, уши/глаза, плечи и, если попали в кадр, бёдра.
+  // Так сутулость видна даже когда человек просто поднял подбородок.
+  const sm = {};
+  let smReady = false;
+  let shownScore = 100, prevDetectT = 0;
+  const badMs = {};
+  const vis = p => (p && typeof p.visibility === 'number') ? p.visibility : 1;
+  const mid = (a, b) => ({
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+    z: ((a.z || 0) + (b.z || 0)) / 2
+  });
+
+  function poseMetrics(p) {
+    const ls = p[11], rs = p[12], nose = p[0];
+    if (!ls || !rs || !nose) return null;
+    const sw = Math.hypot(rs.x - ls.x, rs.y - ls.y);
+    if (sw < 0.02) return null;
+    const shMid = mid(ls, rs);
+
+    // Голова: уши надёжнее глаз, но если их не видно — берём глаза
+    let headMid = null, headW = null;
+    if (p[7] && p[8] && vis(p[7]) > 0.4 && vis(p[8]) > 0.4) {
+      headMid = mid(p[7], p[8]);
+      headW = Math.hypot(p[7].x - p[8].x, p[7].y - p[8].y);
+    } else if (p[2] && p[5] && vis(p[2]) > 0.4 && vis(p[5]) > 0.4) {
+      headMid = mid(p[2], p[5]);
+      headW = Math.hypot(p[2].x - p[5].x, p[2].y - p[5].y);
+    }
+    if (!headMid) headMid = { x: nose.x, y: nose.y, z: nose.z || 0 };
+
+    const m = {
+      tilt: Math.abs(Math.atan2(rs.y - ls.y, rs.x - ls.x) * 180 / Math.PI),
+      neck: (shMid.y - nose.y) / sw,              // голова выше/ниже линии плеч
+      fwd: (shMid.z - headMid.z) / sw,            // голова выдвинута к камере
+      side: Math.abs(headMid.x - shMid.x) / sw,   // голова смещена в сторону
+      shz: shMid.z / sw,                          // плечи ушли к камере (вся верхняя часть корпуса)
+    };
+    if (headW) {
+      const hr = headW / sw;                      // ширина головы к плечам: сутулость «сводит» плечи
+      const shrug = (shMid.y - headMid.y) / sw;   // просвет ухо–плечо: меньше = плечи подняты
+      // Отсекаем повороты головы и мусорные кадры
+      if (hr > 0.15 && hr < 0.9 && shrug > 0.15 && shrug < 2.0) {
+        m.hr = hr;
+        m.shrug = shrug;
+      }
+    }
+
+    // Корпус по бёдрам — только если они реально видны и пропорции правдоподобные
+    if (p[23] && p[24] && vis(p[23]) > 0.65 && vis(p[24]) > 0.65) {
+      const hipMid = mid(p[23], p[24]);
+      const dx = shMid.x - hipMid.x;
+      const dy = hipMid.y - shMid.y;
+      const len = Math.hypot(dx, dy) || 1e-6;
+      const stretch = (hipMid.y - shMid.y) / sw;  // вертикальная длина корпуса
+      const tz = (shMid.z - hipMid.z) / len;      // плечи ушли вперёд относительно бёдер
+      if (stretch > 0.6 && stretch < 2.2 && Math.abs(tz) < 2.5) {
+        m.lean = Math.abs(Math.atan2(dx, Math.max(dy, 1e-6)) * 180 / Math.PI); // наклон корпуса
+        m.tz = tz;
+        m.stretch = stretch;
+      }
+    }
+    return m;
+  }
+
+  // Сглаживаем, чтобы индекс не дёргался от каждого кадра
+  function smooth(m) {
+    if (!m) return null;
+    if (!smReady) { Object.assign(sm, m); smReady = true; return Object.assign({}, sm); }
+    for (const k in m) {
+      if (typeof m[k] !== 'number') continue;
+      sm[k] = (typeof sm[k] === 'number') ? sm[k] + (m[k] - sm[k]) * 0.2 : m[k];
+    }
+    return Object.assign({}, sm);
+  }
+
+  // Среднее по кадрам калибровки (только по тем точкам, что были видны)
+  function avgSamples(list) {
+    const out = {}, cnt = {};
+    list.forEach(m => {
+      for (const k in m) {
+        if (typeof m[k] !== 'number') continue;
+        out[k] = (out[k] || 0) + m[k];
+        cnt[k] = (cnt[k] || 0) + 1;
+      }
+    });
+    for (const k in out) out[k] /= cnt[k];
+    out.ver = 3;
+    return out;
+  }
+
+  function legacyScore(b, m) {
+    let s = 100;
+    if (b.neck && m.neck) s -= Math.max(0, (b.neck - m.neck) / b.neck) * 260;
+    if (b.tilt != null && m.tilt != null) s -= Math.max(0, Math.abs(m.tilt - b.tilt) - 3) * 3;
+    return s;
+  }
+
+  // Пороги подобраны с запасом, чтобы не ругаться на обычные движения.
+  // Для новых метрик есть значения по умолчанию — работают даже без перекалибровки.
+  function postureScore(b, m, dt) {
+    let score = 100;
+    const worst = { p: 0, reason: '' };
+    // Штраф включается плавно: короткое движение не роняет индекс сразу
+    const gate = (key, pen) => {
+      if (dt == null) return pen;
+      if (pen > 5) badMs[key] = Math.min(4000, (badMs[key] || 0) + dt);
+      else badMs[key] = Math.max(0, (badMs[key] || 0) - dt * 1.5);
+      return pen * Math.min(1, (badMs[key] || 0) / 800);
+    };
+    let badCount = 0;
+    const add = (pen, reason, cap, core) => {
+      pen = gate(reason, pen);
+      if (pen > 10 && core !== false) badCount++;
+      if (!(pen > 0)) return;
+      pen = Math.min(pen, cap);
+      score -= pen;
+      if (pen > worst.p) { worst.p = pen; worst.reason = reason; }
+    };
+    const bv = (k, def) => (typeof b[k] === 'number' ? b[k] : def);
+
+    // Надёжные 2D-метрики: голова и плечи. Именно они дают основной вес.
+    if (typeof b.neck === 'number' && m.neck != null) {
+      const dev = Math.max(0, (b.neck - m.neck) / b.neck - 0.05);
+      add(dev * 320 + dev * dev * 1600, 'Голова опущена · поднимите подбородок', 36);
+    }
+
+    add(Math.max(0, Math.abs(m.tilt - bv('tilt', m.tilt)) - 5) * 3, 'Плечи перекошены · сядьте ровно', 10, false);
+
+    if (m.hr != null) {
+      const dev = Math.max(0, m.hr - bv('hr', 0.44) - 0.03);
+      add(dev * 480 + dev * dev * 1800, 'Плечи сведены · разверните их', 34);
+    }
+
+    if (m.shrug != null) {
+      const dev = Math.max(0, bv('shrug', 0.72) - m.shrug - 0.04);
+      add(dev * 320 + dev * dev * 1200, 'Плечи подняты · опустите и разверните их', 24);
+    }
+
+    if (m.side != null)
+      add(Math.max(0, Math.abs(m.side - bv('side', 0.06)) - 0.12) * 140, 'Голова наклонена · держите её прямо', 8, false);
+
+    if (m.lean != null)
+      add(Math.max(0, Math.abs(m.lean - bv('lean', 0)) - 8) * 2.0, 'Корпус наклонён · сядьте ровно', 8, false);
+
+    // Глубинные метрики MediaPipe шумноваты — даём им только небольшой вес
+    if (m.fwd != null) {
+      const dev = Math.max(0, m.fwd - bv('fwd', 0.68) - 0.12);
+      add(dev * 80 + dev * dev * 600, 'Голова выдвинута вперёд · втяните шею', 8, false);
+    }
+
+    if (typeof b.shz === 'number' && m.shz != null) {
+      const dev = Math.max(0, b.shz - m.shz - 0.20);
+      add(dev * 140 + dev * dev * 900, 'Корпус наклонён вперёд · сядьте ровнее', 20, false);
+    }
+
+    if (typeof b.tz === 'number' && m.tz != null) {
+      const dev = Math.max(0, bv('tz', -0.5) - m.tz - 0.25);
+      add(dev * 80 + dev * dev * 500, 'Вы сутулитесь · разверните плечи', 10, false);
+    }
+
+    // «stretch» сильно зависит от кадра (видны ли бёдра), поэтому в оценку не идёт
+
+    // Настоящая сутулость «ломает» сразу несколько метрик — усиливаем общий штраф
+    if (badCount >= 3) {
+      const bonus = Math.min(26, (badCount - 2) * 10);
+      score -= bonus;
+      if (bonus > worst.p) { worst.p = bonus; worst.reason = 'Вы сутулитесь · выпрямите спину'; }
+    }
+
+    return { score: clampScore(score), reason: worst.reason || 'Вы сутулитесь · сведите лопатки' };
+  }
+  window.__ssScoreFn = postureScore;
+
+  // Локальные файлы MediaPipe: работаем без интернета и без задержки на CDN
+  const ASSET_BASE = (window.smartSpine && window.smartSpine.assetBase) || 'vendor';
+  const VISION_BASE = ASSET_BASE + '/vision';
+  const MODEL_URL = ASSET_BASE + '/pose_landmarker_lite.task';
+  // Запасной вариант — CDN, если локальные файлы не найдены
+  const VISION_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/wasm';
+  const MODEL_CDN = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+
+  async function ensurePose() {
+    if (landmarker) return true;
+    const sources = [
+      { vision: VISION_BASE, model: MODEL_URL },
+      { vision: VISION_CDN, model: MODEL_CDN }
+    ];
+    for (const src of sources) {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(src.vision);
+        // На старых видеокартах GPU-режим может не подняться — пробуем CPU
+        for (const delegate of ['GPU', 'CPU']) {
+          try {
+            landmarker = await PoseLandmarker.createFromOptions(vision, {
+              baseOptions: { modelAssetPath: src.model, delegate },
+              runningMode: "VIDEO", numPoses: 1
+            });
+            window.__ssPose = 'ready:' + delegate;
+            return true;
+          } catch (e) {
+            console.warn("MediaPipe " + delegate + " error:", e);
+          }
+        }
+      } catch (e) {
+        console.warn("MediaPipe load error:", e);
+      }
+    }
+    window.__ssPose = 'failed';
+    return false;
+  }
+
+  async function startCamera() {
+    if (stream && stream.active && stream.getVideoTracks().some(t => t.readyState === 'live')) return true;
+    if (camPromise) return camPromise;
+    camErr = null;
+    camPromise = (async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-api');
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15 } }, audio: false });
+        window.__ssCamError = null;
+        video.srcObject = stream;
+        video.style.display = 'block';
+        await video.play().catch(() => {});
+        return true;
+      } catch (e) {
+        camErr = e;
+        window.__ssCamError = (e && (e.name || e.message)) || String(e);
+        console.error("Camera error:", e);
+        return false;
+      } finally {
+        camPromise = null;
+      }
+    })();
+    return camPromise;
+  }
+
+  // Полная остановка камеры и распознавания (например, когда экран заблокирован)
+  function stopMonitor() {
+    if (rafId) { clearTimeout(rafId); rafId = 0; }
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    if (video) video.srcObject = null;
+    mode = 'idle';
+    window.__ssMode = 'idle';
+    window.__ssFrame = 'stopped';
+  }
+
+  startBtn.onclick = () => privacyModal.classList.add('active');
+  document.getElementById('privacy-cancel').onclick = () => privacyModal.classList.remove('active');
+  document.getElementById('privacy-agree').onclick = async () => {
+    privacyModal.classList.remove('active');
+    await startCalibration();
+  };
+
+  async function startCalibration() {
+    modal.classList.add('active');
+    mode = 'calib';
+    samples = []; base = null; progress = 0;
+    shownScore = 100; prevDetectT = 0;
+    for (const k in badMs) delete badMs[k];
+    clearInterval(progressInterval);
+    percentEl.textContent = '0%';
+    statusEl.textContent = 'Загрузка камеры...';
+    calibRetry.style.display = 'none';
+
+    const ok = await startCamera();
+    video.style.display = ok ? 'block' : 'none';
+    fakeCanvas.style.display = ok ? 'none' : 'block';
+    if (!ok) {
+      statusEl.textContent = camMessage();
+      percentEl.textContent = '';
+      calibRetry.style.display = 'inline-block';
+      return;
+    }
+    statusEl.textContent = 'Сядьте ровно...';
+    await ensurePose();
+    if (!rafId) loop();
+
+    progressInterval = setInterval(() => {
+      progress += 1.5;
+      if (progress > 100) progress = 100;
+      percentEl.textContent = Math.floor(progress) + '%';
+      if (progress >= 100) { clearInterval(progressInterval); finishCalibration(); }
+    }, 100);
+  }
+
+  calibRetry.onclick = () => startCalibration();
+
+  function finishCalibration() {
+    mode = 'live';
+    if (samples.length > 8) {
+      base = avgSamples(samples);
+      shownScore = 100; prevDetectT = 0;
+      for (const k in badMs) delete badMs[k];
+      try { localStorage.setItem('ss_base', JSON.stringify(base)); } catch (e) {}
+    }
+    statusEl.textContent = 'Калибровка завершена ✓';
+    setTimeout(() => { modal.classList.remove('active'); percentEl.textContent = '0%'; }, 1500);
+  }
+
+  function loop() {
+    rafId = setTimeout(loop, 200);
+    if (!landmarker) { window.__ssFrame = 'no-landmarker'; return; }
+
+    // Источник: видео в активном упражнении или основная камера
+    const exCam = document.getElementById('ex-cam');
+    const src = (exCam && exCam.videoWidth > 0) ? exCam : video;
+    if (!src || !src.videoWidth) { window.__ssFrame = 'no-video'; return; }
+    window.__ssFrame = 'video-ok';
+
+    const now = performance.now();
+    if (now - lastT < 200) return;
+    lastT = now;
+
+    let res;
+    try { res = landmarker.detectForVideo(src, now); } catch (e) { window.__ssFrame = 'detect-error'; window.__ssPoseError = String(e && (e.message || e)); return; }
+    const p = res.landmarks && res.landmarks[0];
+    if (!p) { window.__ssFrame = 'no-landmarks'; return; }
+    window.__ssFrame = 'landmarks';
+
+    const m = smooth(poseMetrics(p));
+    if (!m) { window.__ssFrame = 'no-metrics'; return; }
+    window.__ssMode = mode;
+    window.__ssBase = base;
+
+    const dt = prevDetectT ? Math.min(600, now - prevDetectT) : 200;
+    prevDetectT = now;
+
+    if (mode === 'calib') { samples.push(m); return; }
+
+    // Google Pose считает правильность для любого активного упражнения
+    if (activeExerciseType) {
+      if (activeExerciseType === 'neck') {
+        const sc = scoreExercise('neck', p);
+        if (sc != null) {
+          scoreVal.textContent = sc + '%';
+          scoreVal.style.color = sc < 60 ? 'var(--red)' : 'var(--green)';
+        }
+      }
+      return;
+    }
+
+    if (!base) {
+      samples.push(m);
+      if (samples.length >= 12) {
+        base = avgSamples(samples);
+        samples = [];
+        shownScore = 100; prevDetectT = 0;
+        for (const k in badMs) delete badMs[k];
+        try { localStorage.setItem('ss_base', JSON.stringify(base)); } catch (e) {}
+      }
+      return;
+    }
+
+    // Добираем новые точки калибровки, если их не было в старой версии
+    // или точка не попала в кадр при калибровке. Значения ограничены,
+    // чтобы сутулость не могла стать «нормой».
+    if (legacyScore(base, m) >= 88) {
+      let changed = false;
+      if (base.hr == null && m.hr != null) { base.hr = Math.min(m.hr, 0.46); changed = true; }
+      if (base.shrug == null && m.shrug != null) { base.shrug = Math.max(0.5, Math.min(m.shrug, 0.95)); changed = true; }
+      if (base.fwd == null && m.fwd != null) { base.fwd = Math.max(0.4, Math.min(m.fwd, 0.8)); changed = true; }
+      if (base.side == null && m.side != null) { base.side = m.side; changed = true; }
+      if (base.lean == null && m.lean != null) { base.lean = Math.min(m.lean, 4); changed = true; }
+      if (base.tz == null && m.tz != null) { base.tz = Math.max(-0.7, Math.min(m.tz, -0.35)); changed = true; }
+      if (base.shz == null && m.shz != null) { base.shz = m.shz; changed = true; }
+      if (base.stretch == null && m.stretch != null) { base.stretch = m.stretch; changed = true; }
+      if (changed) {
+        try { localStorage.setItem('ss_base', JSON.stringify(base)); } catch (e) {}
+      }
+    }
+
+    const r = postureScore(base, m, dt);
+    window.__ssScore = r.score;
+    window.__ssMetrics = m;
+
+    shownScore += (r.score - shownScore) * 0.3;
+    stTilt.textContent = Math.abs(m.tilt - (base.tilt || 0)).toFixed(1) + '°';
+    applyScore(clampScore(shownScore), r.reason);
+  }
+
+  const clampScore = v => Math.max(0, Math.min(100, Math.round(v)));
+
+  function scoreExercise(type, p) {
+    const ls = p[11], rs = p[12], nose = p[0];
+    const sw = Math.hypot(rs.x - ls.x, rs.y - ls.y) || 1e-6;
+
+    if (type === 'neck') {
+      const midX = (ls.x + rs.x) / 2;
+      const lat = Math.abs(nose.x - midX) / sw;          // наклон головы в сторону
+      const shoulderTilt = Math.abs(rs.y - ls.y) / sw;   // перекос плеч
+      const target = 0.24;
+      return clampScore(100 - Math.abs(lat - target) * 150 - Math.max(0, shoulderTilt - 0.05) * 220);
+    }
+
+    return null;
+  }
+
+  let nativeAlertOn = false;
+
+  function applyScore(s, reason) {
+    gaugeVal.textContent = s;
+    stState.textContent = 'Онлайн';
+    const native = !!window.smartSpine;
+    const bad = s < 72 && (native || onMain) && Date.now() > snoozeUntil;
+    if (bad) {
+      if (!badSince) badSince = Date.now();
+      if (Date.now() - badSince > 900) {
+        paSub.textContent = reason;
+        if (native) {
+          if (!nativeAlertOn) { nativeAlertOn = true; window.smartSpine.showAlert('Исправьте осанку', reason); }
+        } else {
+          alertEl.classList.add('show');
+        }
+      }
+    } else {
+      badSince = 0;
+      alertEl.classList.remove('show');
+      if (native && nativeAlertOn) { nativeAlertOn = false; window.smartSpine.hideAlert(); }
+    }
+  }
+
+  document.getElementById('pa-hide').onclick = () => {
+    snoozeUntil = Date.now() + 15000;
+    alertEl.classList.remove('show');
+  };
+
+  // ---------- Прогресс: прогноз на неделю ----------
+  const barItems = document.querySelectorAll('#week-chart .bar-item');
+  const progressText = document.getElementById('progress-text');
+
+  function showDay(item) {
+    if (!item || !progressText) return;
+    barItems.forEach(b => b.classList.remove('active'));
+    item.classList.add('active');
+    progressText.innerHTML = `<strong>${item.dataset.day}</strong><span>${item.dataset.info}</span>`;
+  }
+
+  barItems.forEach(item => {
+    item.addEventListener('mouseenter', () => showDay(item));
+    item.addEventListener('click', () => showDay(item));
+  });
+  showDay(document.querySelector('#week-chart .bar-item.active'));
+
+  // ---------- Desktop-оболочка (Electron) ----------
+  const atToggle = document.getElementById('toggle-autostart');
+  const bgToggle = document.getElementById('toggle-bg');
+  const btnHide = document.getElementById('btn-hide');
+  const btnQuit = document.getElementById('btn-quit');
+
+  if (window.smartSpine) {
+    if (bgToggle) { bgToggle.checked = true; bgToggle.disabled = true; bgToggle.closest('.toggle-row').style.opacity = '0.6'; }
+    window.smartSpine.getAutostart().then(v => { if (atToggle) atToggle.checked = !!v; }).catch(() => {});
+    if (atToggle) atToggle.addEventListener('change', async () => {
+      try { atToggle.checked = !!(await window.smartSpine.setAutostart(atToggle.checked)); } catch (e) {}
+    });
+    window.smartSpine.onAutostartChanged(v => { if (atToggle) atToggle.checked = !!v; });
+    window.smartSpine.onSnooze(ms => {
+      snoozeUntil = Date.now() + ms;
+      alertEl.classList.remove('show');
+      if (nativeAlertOn) { nativeAlertOn = false; window.smartSpine.hideAlert(); }
+    });
+    if (window.smartSpine.onMonitorPause) window.smartSpine.onMonitorPause(() => stopMonitor());
+    if (window.smartSpine.onMonitorResume) window.smartSpine.onMonitorResume(() => { if (mode === 'idle') bootMonitor(); });
+    // В трее 3D-фон не рисуем — вернётся сразу, как только откроется окно
+    if (window.smartSpine.onUiHidden) window.smartSpine.onUiHidden(() => { uiHidden = true; stop3d(); });
+    if (window.smartSpine.onUiShown) window.smartSpine.onUiShown(() => { uiHidden = false; start3d(); });
+    if (btnHide) btnHide.onclick = () => window.smartSpine.hideWindow();
+    if (btnQuit) btnQuit.onclick = () => window.smartSpine.quit();
+  } else {
+    if (atToggle) { atToggle.disabled = true; atToggle.closest('.toggle-row').style.opacity = '0.45'; }
+    if (bgToggle) { bgToggle.checked = false; bgToggle.disabled = true; bgToggle.closest('.toggle-row').style.opacity = '0.45'; }
+    if (btnHide) btnHide.style.display = 'none';
+    if (btnQuit) btnQuit.style.display = 'none';
+  }
+
+  // Автозапуск камеры, если разрешение уже было дано (с повторами при сбое)
+  function bootMonitor() {
+    startCamera().then(ok => {
+      if (!ok) { setTimeout(bootMonitor, 10000); return; }
+      mode = 'live';
+      const tryPose = () => ensurePose().then(loaded => {
+        if (loaded) { if (!rafId) loop(); }
+        else setTimeout(tryPose, 15000);
+      });
+      tryPose();
+    });
+  }
+
+  navigator.permissions?.query({ name: 'camera' }).then(p => {
+    if (p.state === 'granted' || window.smartSpine) bootMonitor();
+  }).catch(() => { if (window.smartSpine) bootMonitor(); });
+
+  // Быстрый просмотр: ?ex=plank&active
+  const qp = new URLSearchParams(location.search);
+  if (qp.has('still')) { const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st); }
+  if (qp.get('tab')) document.querySelector(`.nav-item[data-tab="${qp.get('tab')}"]`)?.click();
+  if (qp.has('safety')) setTimeout(() => document.getElementById('open-safety').click(), 300);
+  if (qp.has('alert')) setTimeout(() => document.getElementById('posture-alert').classList.add('show'), 300);
+  if (qp.get('ex') && exercisesData[qp.get('ex')]) {
+    setTimeout(() => {
+      openPreview(qp.get('ex'));
+      if (qp.has('help')) document.getElementById('ex-help-btn').click();
+      if (qp.has('active')) document.getElementById('btn-start-active').click();
+    }, 400);
+  }
+});
+</script>
+</body>
+</html>

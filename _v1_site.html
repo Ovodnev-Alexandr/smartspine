@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartSpine — умное приложение для исправления осанки</title>
+<meta name="description" content="SmartSpine — интерактивный прототип приложения для контроля осанки.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A4A32'/%3E%3Cpath d='M16 6v20M11 10h10M11 16h10M11 22h10' stroke='%238FE9BF' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --g:#0A4A32;--g2:#0E6B48;--g3:#12885A;--mint:#8FE9BF;--soft:#EAF7F0;
+  --bg:#FBFCFA;--ink:#0B3A29;--mut:#5F7C6D;
+  --line:rgba(10,74,50,.14);--line2:rgba(10,74,50,.07);
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+h1,h2,h3,p,figure,ul{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--mint);color:var(--g)}
+:focus-visible{outline:2px solid var(--g3);outline-offset:4px;border-radius:4px}
+
+/* ---------- top bar ---------- */
+.top{position:fixed;inset:0 0 auto;z-index:80;display:flex;align-items:center;justify-content:space-between;padding:22px 5vw;pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:19px;letter-spacing:.01em;color:var(--g)}
+.brand svg{width:21px;height:21px}
+.top__right{display:flex;align-items:center;gap:22px;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.live{display:flex;align-items:center;gap:8px}
+.live i{width:5px;height:5px;border-radius:50%;background:var(--g3);box-shadow:0 0 0 4px rgba(18,136,90,.12);animation:blink 2.6s infinite}
+.proto{padding:7px 13px;border:1px solid var(--line);border-radius:999px;color:var(--g);letter-spacing:.18em}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ---------- stage ---------- */
+.journey{position:relative;height:480vh}
+.stage{position:fixed;inset:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:1.04fr .96fr;align-items:center;padding:96px 5vw 66px;z-index:1}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(58% 62% at 74% 46%,rgba(143,233,191,.17),transparent 70%);pointer-events:none}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);background-size:78px 78px;opacity:.6;-webkit-mask-image:radial-gradient(60% 64% at 73% 47%,#000 8%,transparent 76%);mask-image:radial-gradient(60% 64% at 73% 47%,#000 8%,transparent 76%)}
+
+/* ---------- panels ---------- */
+.panels{position:relative;height:min(70vh,640px);max-width:640px;z-index:3}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transform:translateY(16px);will-change:opacity,transform;pointer-events:none}
+.panel>*{opacity:0;transform:translateY(14px);transition:opacity .65s var(--ease),transform .65s var(--ease)}
+.panel.is-on>*{opacity:1;transform:none}
+.panel.is-on>*:nth-child(2){transition-delay:.05s}
+.panel.is-on>*:nth-child(3){transition-delay:.1s}
+.panel.is-on>*:nth-child(4){transition-delay:.15s}
+.panel.is-on>*:nth-child(5){transition-delay:.2s}
+.panel.is-on>*:nth-child(6){transition-delay:.25s}
+.panel.is-on>*:nth-child(7){transition-delay:.3s}
+.eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:22px;font-size:10px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--g2)}
+.eyebrow i{display:block;width:28px;height:1px;background:var(--g2);opacity:.5}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(54px,8vw,120px);line-height:.9;letter-spacing:-.045em;color:var(--g)}
+h1 em{font-style:italic;color:var(--g2)}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.2vw,62px);line-height:1.04;letter-spacing:-.03em;color:var(--g)}
+h2 em{font-style:italic;color:var(--g2)}
+.lead{margin-top:24px;font-family:var(--serif);font-size:clamp(19px,1.5vw,25px);line-height:1.35;color:var(--ink);max-width:26ch}
+.desc{margin-top:16px;font-size:15px;line-height:1.65;color:var(--mut);max-width:42ch}
+.stats{display:flex;margin-top:34px;padding-top:20px;border-top:1px solid var(--line);max-width:460px}
+.stats div{padding-right:24px;margin-right:24px;border-right:1px solid var(--line)}
+.stats div:last-child{border:0;margin:0;padding:0}
+.stats b{display:block;font-family:var(--serif);font-size:26px;font-weight:400;line-height:1;color:var(--g)}
+.stats span{display:block;margin-top:7px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.cue{display:flex;align-items:center;gap:12px;margin-top:38px;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
+.cue i{display:block;width:1px;height:30px;background:linear-gradient(var(--g2),transparent);animation:cue 2.4s var(--ease) infinite}
+@keyframes cue{0%,100%{transform:scaleY(.4);transform-origin:top;opacity:.4}50%{transform:scaleY(1);opacity:1}}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px;max-width:500px}
+.facts b{display:block;font-family:var(--serif);font-size:clamp(26px,2.3vw,36px);font-weight:400;line-height:1;color:var(--g)}
+.facts span{display:block;margin-top:7px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);line-height:1.5}
+.note{margin-top:24px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);opacity:.7}
+.feats{margin-top:26px;max-width:430px}
+.feats li{display:flex;align-items:flex-start;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--ink)}
+.feats li:last-child{border-bottom:1px solid var(--line)}
+.feats b{display:grid;place-items:center;flex:none;width:21px;height:21px;margin-top:1px;border-radius:50%;background:var(--soft);color:var(--g2);font-size:10px;font-weight:600}
+.feats span{display:block;margin-top:2px;font-size:11.5px;color:var(--mut)}
+.cta-wrap{position:relative;align-self:flex-start;margin-top:30px}
+.cta-wrap::before{content:"";position:absolute;inset:-13px;border:1px solid rgba(18,136,90,.2);border-radius:999px;animation:pulse 3.2s ease-out infinite;pointer-events:none}
+@keyframes pulse{0%{transform:scale(.96);opacity:0}30%{opacity:1}100%{transform:scale(1.07);opacity:0}}
+.cta{display:inline-flex;align-items:center;gap:15px;padding:18px 30px;border:0;border-radius:999px;background:var(--g);color:#fff;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 18px 40px -18px rgba(10,74,50,.55);transition:background .3s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease)}
+.cta svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.cta:hover{background:var(--g2);transform:translateY(-2px);box-shadow:0 24px 48px -18px rgba(10,74,50,.6)}
+.cta:hover svg{transform:translateX(4px)}
+.micro{margin-top:14px;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+
+/* ---------- visual ---------- */
+.visual{position:relative;height:min(84vh,800px);display:grid;place-items:center;z-index:2}
+.visual svg{width:100%;height:100%;overflow:visible}
+.chip{position:absolute;top:3%;right:1%;display:flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--g);white-space:nowrap;transition:border-color .4s,opacity .4s}
+.chip i{width:5px;height:5px;border-radius:50%;background:var(--g3);box-shadow:0 0 0 4px rgba(18,136,90,.12);animation:blink 2.6s infinite}
+.chip.warn i{background:#8C9E92;box-shadow:0 0 0 4px rgba(140,158,146,.14);animation:none}
+.chip.ok i{background:var(--g3);animation:blink 2.6s infinite}
+.vmeta{position:absolute;left:-4px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-size:7.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--mut);opacity:.55;pointer-events:none}
+#ringSpin{transform-box:view-box;transform-origin:330px 420px;animation:spin 52s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#spineG{transform-box:view-box;transform-origin:330px 450px}
+#apG{transform-box:view-box;transform-origin:330px 420px;animation:apFloat 13s ease-in-out infinite}
+@keyframes apFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.008)}}
+#personG{transform-box:view-box;transform-origin:352px 610px;animation:breathe 6.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.006)}}
+.dot{animation:float 7s ease-in-out infinite}
+.dot:nth-of-type(2){animation-delay:-2.4s}
+.dot:nth-of-type(3){animation-delay:-4.8s}
+@keyframes float{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-13px);opacity:.9}}
+
+/* ---------- footer ---------- */
+.foot{position:absolute;left:5vw;right:5vw;bottom:24px;z-index:6;display:flex;align-items:center;gap:22px;font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.foot__step{display:flex;align-items:baseline;gap:9px;min-width:104px}
+.foot__step b{font-family:var(--serif);font-size:14px;font-weight:400;color:var(--g);letter-spacing:.04em}
+.foot__bar{position:relative;flex:1;height:1px;background:var(--line)}
+.foot__bar i{position:absolute;inset:0;background:var(--g);transform-origin:left;transform:scaleX(0)}
+.foot__bar button{position:absolute;top:50%;width:18px;height:18px;padding:0;border:0;background:none;transform:translate(-50%,-50%)}
+.foot__bar button::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:rgba(10,74,50,.18);transform:translate(-50%,-50%);transition:.3s}
+.foot__bar button.on::after{background:var(--g);box-shadow:0 0 0 3px rgba(10,74,50,.1)}
+.foot__bar button:nth-of-type(1){left:4%}
+.foot__bar button:nth-of-type(2){left:34%}
+.foot__bar button:nth-of-type(3){left:66%}
+.foot__bar button:nth-of-type(4){left:94%}
+.foot__hint{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:104px}
+.foot__hint i{width:20px;height:1px;background:var(--g2);animation:slide 2.2s var(--ease) infinite}
+@keyframes slide{0%,100%{transform:translateX(0);opacity:.35}50%{transform:translateX(8px);opacity:1}}
+
+/* ---------- calibration ---------- */
+.calib{position:fixed;inset:0;z-index:200;background:rgba(250,252,250,.93);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility .4s;overflow:auto}
+.calib.is-open{opacity:1;visibility:visible}
+.calib__bar{display:flex;align-items:center;justify-content:space-between;padding:20px 5vw;border-bottom:1px solid var(--line2);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.calib__bar b{color:var(--g);font-weight:600}
+.calib__close{border:0;background:none;padding:4px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);transition:color .25s}
+.calib__close:hover{color:var(--g)}
+.calib__body{min-height:calc(100svh - 62px);display:grid;grid-template-columns:minmax(300px,430px) minmax(290px,390px);gap:clamp(34px,5vw,78px);align-items:center;justify-content:center;padding:38px 5vw}
+.scan{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:26px;background:#fff;overflow:hidden;box-shadow:0 40px 90px -50px rgba(10,74,50,.45)}
+.scan__grid{position:absolute;inset:0;background-image:linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);background-size:30px 30px;opacity:.9}
+.scan__glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(143,233,191,.24),transparent 62%)}
+.scan__figure{position:absolute;inset:8%;opacity:.5}
+.scan__figure svg{width:100%;height:100%}
+.scan__spine{position:absolute;inset:8%;width:84%;height:84%}
+.scan__line{position:absolute;left:0;right:0;top:12%;height:2px;background:linear-gradient(90deg,transparent,#12885A,transparent);box-shadow:0 0 22px 4px rgba(18,136,90,.35);animation:scan 2.6s cubic-bezier(.45,0,.55,1) infinite alternate;transition:opacity .4s}
+@keyframes scan{from{top:10%}to{top:90%}}
+.scan__corner{position:absolute;width:17px;height:17px;border:1.5px solid var(--g2);opacity:.65}
+.scan__corner.tl{top:16px;left:16px;border-right:0;border-bottom:0}
+.scan__corner.tr{top:16px;right:16px;border-left:0;border-bottom:0}
+.scan__corner.bl{bottom:16px;left:16px;border-right:0;border-top:0}
+.scan__corner.br{bottom:16px;right:16px;border-left:0;border-top:0}
+.scan__pct{position:absolute;left:24px;bottom:20px;display:flex;align-items:baseline;gap:3px;font-family:var(--serif);color:var(--g)}
+.scan__pct b{font-size:clamp(42px,4.2vw,60px);font-weight:400;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.scan__pct i{font-style:normal;font-size:13px;letter-spacing:.06em;color:var(--mut)}
+.scan__state{position:absolute;top:20px;left:24px;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--g2)}
+.scan__state::before{content:"";display:inline-block;width:4px;height:4px;margin-right:7px;border-radius:50%;background:var(--mint);vertical-align:middle}
+.scan__tag{position:absolute;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.8);font-size:8px;letter-spacing:.14em;color:var(--g2)}
+.scan__tag::before{content:"";display:inline-block;width:4px;height:4px;margin-right:5px;border-radius:50%;background:var(--mint);vertical-align:middle}
+.scan__tag.a{top:22%;left:10%}
+.scan__tag.b{top:47%;right:8%}
+.scan__tag.c{top:70%;left:16%}
+.scan__check{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.72);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.scan__check svg{width:146px;height:146px;position:static}
+.scan__check circle{fill:rgba(143,233,191,.16);stroke:var(--g2);stroke-width:1.8}
+.scan__check path{fill:none;stroke:var(--g2);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;transition:stroke-dashoffset .8s .15s var(--ease)}
+.calib.is-done .scan__line{opacity:0}
+.calib.is-done .scan__check{opacity:1;transform:scale(1)}
+.calib.is-done .scan__check path{stroke-dashoffset:0}
+.calib.is-done .scan__pct,.calib.is-done .scan__tag,.calib.is-done .scan__state{opacity:.22}
+.calib__copy .eyebrow{margin-bottom:14px}
+.calib__copy h3{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.2vw,44px);line-height:1.05;letter-spacing:-.03em;color:var(--g)}
+.calib__copy .desc{margin-top:12px;max-width:36ch;font-size:13.5px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line)}
+.metrics div{padding:13px 15px;background:rgba(255,255,255,.72)}
+.metrics span{display:block;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.metrics b{display:block;margin-top:4px;font-family:var(--serif);font-size:23px;font-weight:400;color:var(--g);font-variant-numeric:tabular-nums}
+.steps{margin-top:20px}
+.steps li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:12px;color:var(--mut);transition:color .3s}
+.steps i{display:grid;place-items:center;flex:none;width:16px;height:16px;border:1px solid var(--line);border-radius:50%;font-size:8px;font-style:normal;color:transparent;transition:.3s}
+.steps li.on{color:var(--g)}
+.steps li.on i{background:var(--g);border-color:var(--g);color:#fff}
+.bar{margin-top:18px;height:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--mint));transition:width .2s linear}
+.done{display:none;margin-top:22px}
+.calib.is-done .metrics,.calib.is-done .steps,.calib.is-done .bar{display:none}
+.calib.is-done .done{display:block;animation:fadeUp .5s var(--ease) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.done__stats{display:flex;gap:26px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:18px}
+.done__stats b{display:block;font-family:var(--serif);font-size:25px;font-weight:400;color:var(--g);line-height:1}
+.done__stats span{display:block;margin-top:5px;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.done__actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn-ghost{padding:12px 19px;border:1px solid var(--line);border-radius:999px;background:none;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--g);transition:.25s}
+.btn-ghost:hover{border-color:var(--g);background:var(--soft)}
+.btn-solid{padding:12px 21px;border:0;border-radius:999px;background:var(--g);color:#fff;font-size:10px;letter-spacing:.14em;text-transform:uppercase;transition:.25s}
+.btn-solid:hover{background:var(--g2)}
+
+/* ---------- responsive ---------- */
+@media(max-width:1180px){
+  .stage{padding:90px 4vw 62px}
+  .foot{left:4vw;right:4vw}
+  .vmeta{display:none}
+  .facts{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:900px){
+  .journey{height:440vh}
+  .stage{grid-template-columns:1fr;padding:84px 24px 60px;align-items:stretch}
+  .panels{height:100%;max-width:none;padding-top:6vh}
+  .panel{justify-content:flex-start;padding-top:4vh}
+  .panel::before{content:"";position:absolute;inset:-10% -40% -10% -10%;background:radial-gradient(70% 60% at 20% 50%,rgba(251,252,250,.97) 30%,rgba(251,252,250,.55) 65%,transparent 100%);z-index:-1;pointer-events:none}
+  .visual{position:absolute;inset:0;height:100%;opacity:.24;z-index:1}
+  .visual svg{transform:translate(24%,10%)}
+  .chip,.vmeta{display:none}
+  .foot__hint{display:none}
+  .foot__step{min-width:0}
+  .calib__body{grid-template-columns:1fr;gap:26px;justify-items:center;padding:26px 24px 40px;min-height:0}
+  .scan{width:min(100%,380px)}
+  .calib__copy{width:min(100%,440px)}
+  .calib__bar{padding:18px 24px}
+}
+@media(max-width:560px){
+  .top{padding:18px 20px}
+  .top__right .live{display:none}
+  .stage{padding:78px 20px 58px}
+  h1{font-size:clamp(50px,14vw,76px)}
+  h2{font-size:clamp(32px,8.6vw,46px)}
+  .lead{font-size:18px}
+  .desc{font-size:14px}
+  .facts{gap:10px}
+  .facts b{font-size:23px}
+  .facts span{font-size:8px;letter-spacing:.06em}
+  .stats div{padding-right:15px;margin-right:15px}
+  .stats b{font-size:21px}
+  .stats span{font-size:8px;letter-spacing:.08em}
+  .cta{padding:16px 24px;font-size:11px}
+  .cue{margin-top:26px}
+  .foot{left:20px;right:20px;gap:14px}
+  .foot__hint{display:none}
+  .calib__body{padding:20px 18px 34px}
+  .scan__pct b{font-size:40px}
+  .calib__bar{font-size:7.5px;letter-spacing:.12em;padding:16px 18px;gap:12px}
+  .calib__bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .calib__close{flex:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 4v24M10 8h12M9 14h14M10 20h12M12 26h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    SmartSpine
+  </div>
+  <div class="top__right">
+    <span class="live"><i></i>posture engine online</span>
+    <span class="proto">Prototype 01</span>
+  </div>
+</header>
+<main>
+  <section class="journey" id="journey">
+    <div class="stage">
+      <div class="panels">
+        <article class="panel" data-panel="0">
+          <p class="eyebrow"><i></i>Smart posture system · 2026</p>
+          <h1>Smart<em>Spine</em></h1>
+          <p class="lead">Умное приложение для исправления осанки</p>
+          <p class="desc">Мягкие напоминания, короткие упражнения и понятный прогресс. Без браслетов и датчиков на теле — только камера вашего устройства.</p>
+          <div class="stats">
+            <div><b>2 мин</b><span>в день</span></div>
+            <div><b>94%</b><span>точность</span></div>
+            <div><b>21 день</b><span>до привычки</span></div>
+          </div>
+          <div class="cue"><i></i>Листайте вниз</div>
+        </article>
+
+        <article class="panel" data-panel="1">
+          <p class="eyebrow"><i></i>01 — Почему это важно</p>
+          <h2>Спина платит<br>за каждый час<br><em>у экрана</em></h2>
+          <p class="desc">В среднем мы проводим за компьютером 7–9 часов. Шея уходит вперёд, грудной отдел округляется, а глубокие мышцы спины перестают работать.</p>
+          <div class="facts">
+            <div><b>+15°</b><span>наклон шеи</span></div>
+            <div><b>×3</b><span>нагрузка на диски</span></div>
+            <div><b>7 из 10</b><span>болей к вечеру</span></div>
+          </div>
+          <p class="note">По данным ВОЗ и исследований рабочего места</p>
+        </article>
+
+        <article class="panel" data-panel="2">
+          <p class="eyebrow"><i></i>02 — Решение</p>
+          <h2>Возвращаем спине<br><em>естественную кривую</em></h2>
+          <p class="desc">SmartSpine считывает положение тела с камеры, замечает момент, когда вы сутулитесь, и мягко подсказывает выпрямиться — без стресса и вибраций.</p>
+          <ul class="feats">
+            <li><b>01</b><div>Датчик осанки<span>Камера ноутбука или телефон</span></div></li>
+            <li><b>02</b><div>Умные напоминания<span>Только когда это действительно нужно</span></div></li>
+            <li><b>03</b><div>Прогресс по дням<span>Угол спины, время ровной осанки, серии</span></div></li>
+          </ul>
+        </article>
+
+        <article class="panel" data-panel="3">
+          <p class="eyebrow"><i></i>03 — Старт</p>
+          <h2>Одна калибровка —<br>и осанка <em>под контролем</em></h2>
+          <p class="desc">Настройте SmartSpine за 30 секунд. Приложение запомнит вашу норму и будет сравнивать с ней каждую минуту.</p>
+          <div class="cta-wrap">
+            <button class="cta" id="startCalib" type="button">Начать калибровку
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <p class="micro">Займёт 30 секунд · без регистрации</p>
+        </article>
+      </div>
+      <div class="visual">
+        <div class="chip" id="chip"><i></i><span id="chipText">Live · модель позвоночника</span></div>
+        <div class="vmeta">Columna vertebralis · 24 vertebrae</div>
+        <svg id="scene" viewBox="0 0 640 820" role="img" aria-label="Анимированная модель позвоночника и осанки">
+          <defs>
+            <linearGradient id="bone" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1A8A5B"/>
+              <stop offset=".45" stop-color="#0E6B48"/>
+              <stop offset="1" stop-color="#07452E"/>
+            </linearGradient>
+            <linearGradient id="flesh" x1=".1" y1="0" x2=".9" y2="1">
+              <stop offset="0" stop-color="#F0FAF4"/>
+              <stop offset=".55" stop-color="#E0F2E9"/>
+              <stop offset="1" stop-color="#CBE7D9"/>
+            </linearGradient>
+            <radialGradient id="glow">
+              <stop offset="0" stop-color="#8FE9BF" stop-opacity=".4"/>
+              <stop offset="1" stop-color="#8FE9BF" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="lineG" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#0A4A32" stop-opacity=".05"/>
+              <stop offset="1" stop-color="#0E6B48" stop-opacity=".32"/>
+            </linearGradient>
+            <linearGradient id="boneAP" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#34B481"/>
+              <stop offset=".32" stop-color="#12885A"/>
+              <stop offset=".72" stop-color="#0A5138"/>
+              <stop offset="1" stop-color="#05301D"/>
+            </linearGradient>
+            <linearGradient id="ribR" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#0E6B48" stop-opacity=".62"/>
+              <stop offset="1" stop-color="#0E6B48" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="ribL" x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0" stop-color="#0E6B48" stop-opacity=".62"/>
+              <stop offset="1" stop-color="#0E6B48" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="apHalo">
+              <stop offset="0" stop-color="#8FE9BF" stop-opacity=".34"/>
+              <stop offset=".55" stop-color="#8FE9BF" stop-opacity=".12"/>
+              <stop offset="1" stop-color="#8FE9BF" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="boneCore">
+              <stop offset="0" stop-color="#DFFBEE" stop-opacity=".42"/>
+              <stop offset=".6" stop-color="#8FE9BF" stop-opacity=".14"/>
+              <stop offset="1" stop-color="#8FE9BF" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="fadeG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff"/>
+              <stop offset=".58" stop-color="#fff"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="fadeBot" maskUnits="userSpaceOnUse" x="200" y="560" width="260" height="260">
+              <rect x="200" y="560" width="260" height="260" fill="url(#fadeG)"/>
+            </mask>
+          </defs>
+
+          <g id="rings">
+            <ellipse cx="330" cy="420" rx="272" ry="332" fill="url(#glow)"/>
+            <circle cx="330" cy="420" r="298" fill="none" stroke="rgba(10,74,50,.07)"/>
+            <circle cx="330" cy="420" r="236" fill="none" stroke="rgba(10,74,50,.09)"/>
+            <circle cx="330" cy="420" r="174" fill="none" stroke="rgba(10,74,50,.11)"/>
+            <g id="ringSpin">
+              <circle cx="330" cy="420" r="266" fill="none" stroke="rgba(14,107,72,.26)" stroke-dasharray="1 10" stroke-linecap="round"/>
+              <circle cx="330" cy="154" r="3" fill="#0E6B48"/>
+            </g>
+            <circle class="dot" cx="140" cy="262" r="3" fill="#8FE9BF"/>
+            <circle class="dot" cx="528" cy="302" r="2.5" fill="#0E6B48" opacity=".45"/>
+            <circle class="dot" cx="510" cy="642" r="3" fill="#8FE9BF" opacity=".6"/>
+            <path d="M92 542h30M74 572h48" stroke="rgba(10,74,50,.14)" stroke-linecap="round"/>
+          </g>
+
+          <g id="apG">
+            <ellipse cx="330" cy="450" rx="176" ry="290" fill="url(#apHalo)"/>
+            <g id="apPelvis" mask="url(#fadeBot)"></g>
+            <g id="apRibs"></g>
+            <g id="apVerts"></g>
+            <g id="apSacrum" mask="url(#fadeBot)"></g>
+          </g>
+
+          <g id="chairG" opacity="0">
+            <rect x="288" y="462" width="18" height="150" rx="9" fill="#EAF7F0" stroke="rgba(10,74,50,.22)" stroke-width="1.4"/>
+            <rect x="290" y="600" width="142" height="14" rx="7" fill="#EAF7F0" stroke="rgba(10,74,50,.22)" stroke-width="1.4"/>
+            <path d="M360 614v92M332 706h56" fill="none" stroke="rgba(10,74,50,.28)" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+
+          <g id="deskG" opacity="0">
+            <path d="M436 536h232M646 536v180" fill="none" stroke="rgba(10,74,50,.32)" stroke-width="2" stroke-linecap="round"/>
+            <rect x="506" y="416" width="118" height="84" rx="5" fill="#fff" stroke="rgba(10,74,50,.36)" stroke-width="1.6"/>
+            <path d="M565 500v36M540 536h50" fill="none" stroke="rgba(10,74,50,.34)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M520 434h34M520 447h58M520 460h44" stroke="rgba(14,107,72,.26)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M520 477l10-8 8 5 12-10 8 6 14-12" fill="none" stroke="#12885A" stroke-width="1.3" opacity=".8"/>
+            <rect x="466" y="527" width="66" height="7" rx="2" fill="rgba(10,74,50,.08)" stroke="rgba(10,74,50,.24)" stroke-width="1"/>
+          </g>
+          <g id="personG" opacity="0">
+            <path id="legsOutline" fill="none" stroke="rgba(10,74,50,.14)" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
+            <path id="legs" fill="none" stroke="#CFE9DC" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+            <path id="foot" fill="none" stroke="rgba(10,74,50,.32)" stroke-width="2" stroke-linecap="round"/>
+            <path id="torso" fill="url(#flesh)" stroke="rgba(10,74,50,.2)" stroke-width="1"/>
+            <path id="neck" fill="none" stroke="#D8EDE3" stroke-width="25" stroke-linecap="round"/>
+            <g id="headG">
+              <circle r="34" fill="url(#flesh)" stroke="rgba(10,74,50,.18)" stroke-width="1"/>
+              <g transform="scale(1.17)">
+                <path d="M-19 2a7 9 0 1 0 2 11" fill="none" stroke="rgba(10,74,50,.28)" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M25 -3q9 6 1 14" fill="none" stroke="rgba(10,74,50,.38)" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="11" cy="-6" r="1.6" fill="rgba(10,74,50,.45)"/>
+              </g>
+            </g>
+            <path id="armOutline" fill="none" stroke="rgba(10,74,50,.14)" stroke-width="19" stroke-linecap="round"/>
+            <path id="arm" fill="none" stroke="#CFE9DC" stroke-width="14" stroke-linecap="round"/>
+            <circle id="hand" r="8.5" fill="#CFE9DC"/>
+          </g>
+
+          <g id="spineG">
+            <path id="spineGlow" fill="none" stroke="rgba(143,233,191,.5)" stroke-width="16" opacity=".45"/>
+            <path id="spineLine" fill="none" stroke="url(#lineG)" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+            <g id="vertebrae"></g>
+            <path id="spineRim" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.4" stroke-linecap="round"/>
+          </g>
+
+          <g id="measure" opacity="0">
+            <path id="plumb" fill="none" stroke="rgba(14,107,72,.3)" stroke-width="1" stroke-dasharray="4 7"/>
+            <path id="axis" fill="none" stroke="rgba(14,107,72,.45)" stroke-width="1.1"/>
+            <path id="arc" fill="none" stroke="rgba(14,107,72,.45)" stroke-width="1.1"/>
+            <g id="badge">
+              <circle r="16" fill="#EAF7F0" stroke="#0E6B48" stroke-width="1.1"/>
+              <path d="M-6 0l4 4 8-9" fill="none" stroke="#0E6B48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <text id="angleTxt" font-family="Georgia,serif" font-size="20" fill="#0A4A32">0.4°</text>
+            <text id="angleLab" font-family="Segoe UI,sans-serif" font-size="7.5" letter-spacing="2.4" fill="#5F7C6D">ANGLE</text>
+          </g>
+
+          <g id="labels" font-family="Segoe UI,sans-serif" font-size="8" letter-spacing="2" fill="#5F7C6D">
+            <g id="lab0"><path stroke="rgba(10,74,50,.3)" fill="none"/><text>C1</text></g>
+            <g id="lab1"><path stroke="rgba(10,74,50,.3)" fill="none"/><text>T7</text></g>
+            <g id="lab2"><path stroke="rgba(10,74,50,.3)" fill="none"/><text>L4</text></g>
+          </g>
+        </svg>
+      </div>
+      <div class="foot">
+        <div class="foot__step"><b id="stepNum">01</b><span id="stepName">Осанка</span></div>
+        <div class="foot__bar" id="footBar">
+          <i id="hudFill"></i>
+          <button data-go="0.04" aria-label="Осанка"></button>
+          <button data-go="0.34" aria-label="Проблема"></button>
+          <button data-go="0.66" aria-label="Решение"></button>
+          <button data-go="0.94" aria-label="Старт"></button>
+        </div>
+        <div class="foot__hint">Листайте <i></i></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="calib" id="calib" role="dialog" aria-modal="true" aria-labelledby="calibTitle">
+  <div class="calib__bar">
+    <span><b>SmartSpine</b> · Калибровка осанки</span>
+    <button class="calib__close" id="closeCalib" type="button">Закрыть ×</button>
+  </div>
+  <div class="calib__body">
+    <div class="scan" id="scan">
+      <div class="scan__grid"></div>
+      <div class="scan__glow"></div>
+      <div class="scan__figure">
+        <svg viewBox="0 0 300 340" aria-hidden="true">
+          <path d="M96 250h108" stroke="rgba(10,74,50,.18)" stroke-width="1.4" fill="none"/>
+          <path d="M112 132c7-16 22-26 38-26s31 10 38 26" stroke="rgba(10,74,50,.18)" stroke-width="1.4" fill="none"/>
+          <circle cx="150" cy="66" r="26" stroke="rgba(10,74,50,.16)" stroke-width="1.4" fill="none"/>
+        </svg>
+      </div>
+      <svg class="scan__spine" viewBox="0 0 300 340" aria-hidden="true">
+        <defs>
+          <linearGradient id="bone2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1A8A5B"/>
+            <stop offset=".45" stop-color="#0E6B48"/>
+            <stop offset="1" stop-color="#07452E"/>
+          </linearGradient>
+        </defs>
+        <path id="calibPath" d="M150 300C136 232 166 168 150 96" fill="none" stroke="rgba(10,74,50,.16)" stroke-width="1.6"/>
+        <g id="calibVerts"></g>
+      </svg>
+      <span class="scan__state" id="scanState">Поиск точек</span>
+      <span class="scan__tag a">C7</span>
+      <span class="scan__tag b">T7</span>
+      <span class="scan__tag c">L4</span>
+      <div class="scan__line"></div>
+      <div class="scan__pct"><b id="pct">0</b><i>%</i></div>
+      <span class="scan__corner tl"></span><span class="scan__corner tr"></span><span class="scan__corner bl"></span><span class="scan__corner br"></span>
+      <div class="scan__check"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><path d="M36 61l16 16 32-36"/></svg></div>
+    </div>
+
+    <div class="calib__copy">
+      <p class="eyebrow"><i></i>Сканирование осанки</p>
+      <h3 id="calibTitle">Сядьте ровно</h3>
+      <p class="desc" id="calibText">Расслабьте плечи, поставьте стопы на пол и смотрите прямо перед собой. Сканирование займёт несколько секунд.</p>
+      <div class="metrics">
+        <div><span>Наклон спины</span><b id="angle">14.2°</b></div>
+        <div><span>Симметрия плеч</span><b id="sym">—</b></div>
+      </div>
+      <ul class="steps" id="steps">
+        <li data-at="16"><i>✓</i>Поиск плечевых точек</li>
+        <li data-at="40"><i>✓</i>Оценка изгиба позвоночника</li>
+        <li data-at="66"><i>✓</i>Проверка симметрии</li>
+        <li data-at="90"><i>✓</i>Формирование профиля</li>
+      </ul>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="done">
+        <div class="done__stats">
+          <div><b>0.4°</b><span>наклон спины</span></div>
+          <div><b>00:28</b><span>калибровка</span></div>
+          <div><b>100%</b><span>профиль готов</span></div>
+        </div>
+        <div class="done__actions">
+          <button class="btn-solid" id="finish" type="button">Готово</button>
+          <button class="btn-ghost" id="again" type="button">Пройти ещё раз</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mixPts = (a, b, t) => a.map((p, i) => [lerp(p[0], b[i][0], t), lerp(p[1], b[i][1], t)]);
+
+  const SLOUCH = [[352,602],[358,524],[316,452],[336,388],[374,354],[404,334],[424,320]];
+  const FIXED = [[352,602],[350,528],[336,458],[344,396],[352,364],[358,346],[362,330]];
+
+  const seg = (P, i, u) => {
+    const p0 = P[i], p1 = P[i+1], p2 = P[i+2], p3 = P[i+3];
+    const v = 1 - u, a = v*v*v, b = 3*v*v*u, c = 3*v*u*u, d = u*u*u;
+    return {
+      x: a*p0[0] + b*p1[0] + c*p2[0] + d*p3[0],
+      y: a*p0[1] + b*p1[1] + c*p2[1] + d*p3[1],
+      dx: 3*v*v*(p1[0]-p0[0]) + 6*v*u*(p2[0]-p1[0]) + 3*u*u*(p3[0]-p2[0]),
+      dy: 3*v*v*(p1[1]-p0[1]) + 6*v*u*(p2[1]-p1[1]) + 3*u*u*(p3[1]-p2[1])
+    };
+  };
+  const at = (P, t) => { t = clamp(t, 0, 1); return t <= .5 ? seg(P, 0, t*2) : seg(P, 3, (t-.5)*2); };
+  const pathD = P => `M${P[0][0]} ${P[0][1]}C${P[1][0]} ${P[1][1]} ${P[2][0]} ${P[2][1]} ${P[3][0]} ${P[3][1]}C${P[4][0]} ${P[4][1]} ${P[5][0]} ${P[5][1]} ${P[6][0]} ${P[6][1]}`;
+
+  function buildLUT(P) {
+    const n = 64, arr = []; let total = 0, px = 0, py = 0;
+    for (let i = 0; i <= n; i++) {
+      const s = at(P, i / n);
+      if (i) total += Math.hypot(s.x - px, s.y - py);
+      arr.push({ x: s.x, y: s.y, dx: s.dx, dy: s.dy, len: total });
+      px = s.x; py = s.y;
+    }
+    return { arr, total };
+  }
+  function atLen(L, f) {
+    const target = clamp(f, 0, 1) * L.total;
+    let i = 1;
+    while (i < L.arr.length - 1 && L.arr[i].len < target) i++;
+    const a = L.arr[i-1], b = L.arr[i];
+    const k = (target - a.len) / ((b.len - a.len) || 1);
+    return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), dx: lerp(a.dx, b.dx, k), dy: lerp(a.dy, b.dy, k) };
+  }
+
+  const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  function vertebra(fill, i) {
+    const g = mk('g', {}), w = 1 + Math.sin(i * 1.7) * .04;
+    g.appendChild(mk('rect', { x: -13.5 * w, y: 8, width: 27 * w, height: 4.6, rx: 2.2, fill: '#A5E0C6', stroke: 'rgba(10,74,50,.18)', 'stroke-width': '.5' }));
+    const proc = mk('g', { transform: `rotate(${((i % 5) - 2) * 1.6}) scale(${(1.14 - (i / N) * .42).toFixed(3)})` });
+    proc.appendChild(mk('path', { d: 'M-14-4.2C-18.5-3.7-23 .3-26 5.4C-24 6-20 5.2-14 4.8Z', fill: '#094A33', stroke: 'rgba(255,255,255,.1)', 'stroke-width': '.5', 'stroke-linejoin': 'round' }));
+    g.appendChild(proc);
+    g.appendChild(mk('rect', { x: -15 * w, y: -8, width: 30 * w, height: 16, rx: 3.8, fill: fill, stroke: 'rgba(255,255,255,.24)', 'stroke-width': '.7' }));
+    g.appendChild(mk('rect', { x: -11.5 * w, y: -6.5, width: 23 * w, height: 2.3, rx: 1.15, fill: 'rgba(255,255,255,.2)' }));
+    g.appendChild(mk('rect', { x: -12 * w, y: 4.4, width: 24 * w, height: 2.2, rx: 1.1, fill: 'rgba(4,40,26,.18)' }));
+    g.appendChild(mk('circle', { cx: -11.5, cy: 0, r: 2.6, fill: 'rgba(4,40,26,.32)' }));
+    g.appendChild(mk('circle', { cx: 8.6 * w, cy: -5.2, r: 2.2, fill: '#14905F' }));
+    return g;
+  }
+
+  const N = 24, verts = [], vg = $('#vertebrae');
+  for (let i = 0; i < N; i++) { const g = vertebra('url(#bone)', i); vg.appendChild(g); verts.push(g); }
+
+  const spineLine = $('#spineLine'), spineGlow = $('#spineGlow'), spineRim = $('#spineRim'), spineG = $('#spineG');
+  const apG = $('#apG'), apVerts = $('#apVerts'), apRibs = $('#apRibs'), apPelvis = $('#apPelvis'), apSacrum = $('#apSacrum');
+  const torso = $('#torso'), neck = $('#neck'), headG = $('#headG'), arm = $('#arm'), hand = $('#hand');
+  const legs = $('#legs'), foot = $('#foot'), legsOutline = $('#legsOutline'), armOutline = $('#armOutline');
+  const person = $('#personG'), chair = $('#chairG'), desk = $('#deskG');
+  const rings = $('#rings'), labels = $('#labels'), measure = $('#measure');
+  const plumb = $('#plumb'), axis = $('#axis'), arc = $('#arc'), badge = $('#badge');
+  const angleTxt = $('#angleTxt'), angleLab = $('#angleLab');
+  const labs = [$('#lab0'), $('#lab1'), $('#lab2')];
+
+  const widthAt = f => {
+    if (f < .16) return lerp(54, 46, f / .16);
+    if (f < .45) return lerp(46, 52, (f - .16) / .29);
+    if (f < .78) return lerp(52, 82, (f - .45) / .33);
+    if (f < .9) return lerp(82, 58, (f - .78) / .12);
+    return lerp(58, 24, (f - .9) / .03);
+  };
+  const vscale = (f, seated) => {
+    let s = f < .3 ? lerp(1.12, 1, f / .3) : f < .68 ? lerp(1, .92, (f - .3) / .38) : lerp(.92, .66, (f - .68) / .32);
+    return s * lerp(1, .7, seated);
+  };
+
+  function torsoD(L) {
+    const f0 = .02, f1 = .93, n = 22, front = [], back = [];
+    for (let i = 0; i <= n; i++) {
+      const f = lerp(f0, f1, i / n), s = atLen(L, f);
+      const len = Math.hypot(s.dx, s.dy) || 1, nx = -s.dy / len, ny = s.dx / len, w = widthAt(f);
+      front.push([s.x + nx * w * .56, s.y + ny * w * .56]);
+      back.push([s.x - nx * w * .44, s.y - ny * w * .44]);
+    }
+    let d = `M${front[0][0].toFixed(1)} ${front[0][1].toFixed(1)}`;
+    for (let i = 1; i < front.length; i++) d += `L${front[i][0].toFixed(1)} ${front[i][1].toFixed(1)}`;
+    for (let i = back.length - 1; i >= 0; i--) d += `L${back[i][0].toFixed(1)} ${back[i][1].toFixed(1)}`;
+    return d + 'Z';
+  }
+
+  function rimD(L, seated) {
+    let d = '';
+    for (let i = 0; i <= 30; i++) {
+      const f = .03 + (i / 30) * .94, s = atLen(L, f), len = Math.hypot(s.dx, s.dy) || 1;
+      const x = s.x - s.dy / len * 14.4 * vscale(f, seated);
+      const y = s.y + s.dx / len * 14.4 * vscale(f, seated);
+      d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    return d;
+  }
+
+  function draw(pts, seated) {
+    const L = buildLUT(pts), d = pathD(pts);
+    spineLine.setAttribute('d', d);
+    spineGlow.setAttribute('d', d);
+    spineRim.setAttribute('d', rimD(L, seated));
+    for (let i = 0; i < N; i++) {
+      const f = (i + .5) / N, s = atLen(L, f);
+      const rot = Math.atan2(s.dy, s.dx) * 180 / Math.PI + 90;
+      verts[i].setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${vscale(f, seated).toFixed(3)})`);
+    }
+
+    torso.setAttribute('d', torsoD(L));
+    const sac = atLen(L, 0), top = atLen(L, 1), nb = atLen(L, .9);
+    const tl = Math.hypot(top.dx, top.dy) || 1, tx = top.dx / tl, ty = top.dy / tl;
+    const hx = top.x + tx * 38 + 5, hy = top.y + ty * 38;
+    const tilt = Math.atan2(ty, tx) * 180 / Math.PI + 90;
+    headG.setAttribute('transform', `translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${tilt.toFixed(1)})`);
+    neck.setAttribute('d', `M${nb.x.toFixed(1)} ${nb.y.toFixed(1)}L${hx.toFixed(1)} ${hy.toFixed(1)}`);
+
+    const legD = `M${sac.x.toFixed(1)} ${sac.y.toFixed(1)}C${(sac.x+40).toFixed(1)} ${(sac.y+8).toFixed(1)} ${(sac.x+86).toFixed(1)} ${(sac.y+12).toFixed(1)} ${(sac.x+100).toFixed(1)} ${(sac.y+22).toFixed(1)}L${(sac.x+104).toFixed(1)} ${(sac.y+96).toFixed(1)}`;
+    legs.setAttribute('d', legD);
+    legsOutline.setAttribute('d', legD);
+    foot.setAttribute('d', `M${(sac.x+104).toFixed(1)} ${(sac.y+98).toFixed(1)}h28`);
+
+    const sh = atLen(L, .84), sl = Math.hypot(sh.dx, sh.dy) || 1;
+    const sx = sh.x - sh.dy / sl * 40, sy = sh.y + sh.dx / sl * 40;
+    const armD = `M${sx.toFixed(1)} ${sy.toFixed(1)}C${(sx+34).toFixed(1)} ${(sy+54).toFixed(1)} 494 520 520 526`;
+    arm.setAttribute('d', armD);
+    armOutline.setAttribute('d', armD);
+    hand.setAttribute('cx', 520); hand.setAttribute('cy', 526);
+
+    const y0 = top.y - 46;
+    plumb.setAttribute('d', `M${sac.x.toFixed(1)} ${(sac.y-4).toFixed(1)}L${sac.x.toFixed(1)} ${y0.toFixed(1)}`);
+    axis.setAttribute('d', `M${sac.x.toFixed(1)} ${sac.y.toFixed(1)}L${top.x.toFixed(1)} ${(top.y-8).toFixed(1)}`);
+    arc.setAttribute('d', `M${sac.x.toFixed(1)} ${(y0-4).toFixed(1)}v8M${sac.x.toFixed(1)} ${y0.toFixed(1)}H${top.x.toFixed(1)}M${top.x.toFixed(1)} ${(y0-4).toFixed(1)}v8`);
+    const bx = hx + 58, by = hy - 4;
+    badge.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)})`);
+    angleTxt.setAttribute('x', (bx + 26).toFixed(1));
+    angleTxt.setAttribute('y', (by + 7).toFixed(1));
+    angleLab.setAttribute('x', (bx + 26).toFixed(1));
+    angleLab.setAttribute('y', (by - 8).toFixed(1));
+  }
+
+  /* ---------- frontal X-ray spine (hero) ---------- */
+  const apBody = (w, h) => {
+    const x = w / 2, y = h / 2, k = Math.min(3, h * .2);
+    return `M${-x + k} ${-y}L${x - k} ${-y}C${x + 1.6} ${-y + 2.6} ${x + 1.6} ${y - 2.6} ${x - k} ${y}L${-x + k} ${y}C${-x - 1.6} ${y - 2.6} ${-x - 1.6} ${-y + 2.6} ${-x + k} ${-y}Z`;
+  };
+  const APL = [];
+  {
+    let y = 646;
+    const rows = [
+      ...['L5','L4','L3','L2','L1'].map((n, i) => ({ n, w: 52 - i * 1.5, h: 19, gap: 8.5 })),
+      ...Array.from({ length: 12 }, (_, i) => {
+        const k = 12 - i;
+        return { n: 'T' + k, w: 33 + Math.sin((k - .5) / 12 * Math.PI) * 9, h: 14, gap: 6.5 };
+      }),
+      ...['C7','C6','C5','C4','C3','C2','C1'].map((n, i) => ({ n, w: 33 - i * .5, h: 11, gap: 5 }))
+    ];
+    rows.forEach((r, i) => {
+      APL.push({ ...r, x: 330 + Math.sin(i / rows.length * Math.PI * 1.5) * 2.2, y: y - r.h / 2 });
+      y -= r.h + r.gap;
+    });
+  }
+  const apAt = n => APL.find(l => l.n === n);
+
+  APL.filter(l => l.n[0] === 'T').forEach(L => {
+    const k = +L.n.slice(1), u = (k - 1) / 11;
+    const len = 46 + 46 * Math.sin(Math.PI * (.12 + .78 * u));
+    const drop = 30 + 30 * Math.sin(Math.PI * (.25 + .62 * u));
+    [-1, 1].forEach(s => {
+      const x0 = L.x + s * L.w * .46, y0 = L.y - L.h * .08;
+      const d = `M${x0.toFixed(1)} ${y0.toFixed(1)}C${(x0 + s * len * .34).toFixed(1)} ${(y0 - 13).toFixed(1)} ${(x0 + s * len * .84).toFixed(1)} ${(y0 + drop * .28).toFixed(1)} ${(x0 + s * len * .88).toFixed(1)} ${(y0 + drop * .74).toFixed(1)}`;
+      apRibs.appendChild(mk('path', { d, fill: 'none', stroke: s > 0 ? 'url(#ribR)' : 'url(#ribL)', 'stroke-width': 4.4, 'stroke-linecap': 'round' }));
+      apRibs.appendChild(mk('path', { d, fill: 'none', stroke: 'rgba(198,247,226,.45)', 'stroke-width': 1.05, 'stroke-linecap': 'round' }));
+    });
+  });
+  {
+    const T1 = apAt('T1');
+    [-1, 1].forEach(s => apRibs.appendChild(mk('path', {
+      d: `M${330 + s * 11} ${(T1.y - 5).toFixed(1)}C${330 + s * 46} ${(T1.y - 18).toFixed(1)} ${330 + s * 84} ${(T1.y - 14).toFixed(1)} ${330 + s * 110} ${(T1.y + 4).toFixed(1)}`,
+      fill: 'none', stroke: 'rgba(14,107,72,.22)', 'stroke-width': 3.2, 'stroke-linecap': 'round'
+    })));
+  }
+
+  APL.forEach((L, i) => {
+    const g = mk('g', { transform: `translate(${L.x.toFixed(1)} ${L.y.toFixed(1)}) rotate(${((i % 3) - 1) * .6})` });
+    const w = L.w, h = L.h, x = w / 2;
+    g.appendChild(mk('path', { d: apBody(w + 8, h + 7), fill: 'none', stroke: 'rgba(18,136,90,.15)', 'stroke-width': 5 }));
+    g.appendChild(mk('path', { d: apBody(w, h), fill: 'url(#boneAP)', stroke: 'rgba(224,251,239,.78)', 'stroke-width': .9 }));
+    g.appendChild(mk('ellipse', { cx: 0, cy: 0, rx: w * .28, ry: h * .28, fill: 'url(#boneCore)' }));
+    g.appendChild(mk('path', { d: `M${-x * .36} ${-h * .33}H${x * .36}`, fill: 'none', stroke: 'rgba(234,253,245,.5)', 'stroke-width': .9 }));
+    g.appendChild(mk('path', { d: `M${-x * .36} ${h * .33}H${x * .36}`, fill: 'none', stroke: 'rgba(3,40,25,.4)', 'stroke-width': .9 }));
+    [-1, 1].forEach(s => {
+      g.appendChild(mk('ellipse', { cx: s * w * .25, cy: -h * .04, rx: w * .145, ry: h * .31, fill: 'rgba(3,38,24,.26)', stroke: 'rgba(208,249,231,.55)', 'stroke-width': .8 }));
+      g.appendChild(mk('ellipse', { cx: s * w * .25, cy: -h * .04, rx: w * .065, ry: h * .15, fill: 'rgba(202,248,229,.42)' }));
+    });
+    g.appendChild(mk('path', { d: `M0 ${-h * .34}C${w * .12} ${-h * .06} ${w * .1} ${h * .66} 0 ${h * .92}C${-w * .1} ${h * .66} ${-w * .12} ${-h * .06} 0 ${-h * .34}Z`, fill: 'rgba(4,46,30,.5)', stroke: 'rgba(198,247,226,.3)', 'stroke-width': .7 }));
+    const tp = L.n[0] === 'C' ? 5 : L.n[0] === 'T' ? 9 : 12;
+    [-1, 1].forEach(s => {
+      g.appendChild(mk('path', {
+        d: `M${s * x * .72} ${-h * .18}C${s * (x * .72 + tp * .6)} ${-h * .5} ${s * (x * .72 + tp)} ${-h * .06} ${s * (x * .72 + tp)} ${h * .22}C${s * (x * .72 + tp * .55)} ${h * .12} ${s * x * .74} ${h * .12} ${s * x * .72} ${h * .02}Z`,
+        fill: 'rgba(10,81,56,.8)', stroke: 'rgba(200,247,228,.26)', 'stroke-width': .6, 'stroke-linejoin': 'round'
+      }));
+    });
+    if (L.n[0] === 'C') [-1, 1].forEach(s => g.appendChild(mk('circle', { cx: s * w * .3, cy: h * .16, r: 1.5, fill: 'rgba(240,255,248,.55)' })));
+    apVerts.appendChild(g);
+  });
+
+  [-1, 1].forEach(s => {
+    const P = (dx, y) => `${330 + s * dx} ${y}`;
+    apPelvis.appendChild(mk('path', {
+      d: `M${P(16, 642)}C${P(42, 626)} ${P(74, 630)} ${P(88, 652)}C${P(100, 674)} ${P(92, 700)} ${P(76, 714)}C${P(64, 724)} ${P(48, 730)} ${P(34, 731)}C${P(36, 710)} ${P(34, 682)} ${P(30, 662)}Z`,
+      fill: 'url(#boneAP)', 'fill-opacity': .92, stroke: 'rgba(224,251,239,.62)', 'stroke-width': .9
+    }));
+    apPelvis.appendChild(mk('path', {
+      d: `M${P(36, 656)}C${P(56, 642)} ${P(76, 648)} ${P(82, 666)}C${P(88, 684)} ${P(78, 700)} ${P(64, 710)}`,
+      fill: 'none', stroke: 'rgba(210,250,235,.3)', 'stroke-width': 1.6
+    }));
+    apPelvis.appendChild(mk('path', { d: `M${P(30, 650)}V${700}`, fill: 'none', stroke: 'rgba(240,255,248,.28)', 'stroke-width': 1 }));
+  });
+
+  apSacrum.appendChild(mk('path', {
+    d: 'M330 640C315 640 305 646 303 659L297 706C299 723 312 735 330 741C348 735 361 723 363 706L357 659C355 646 345 640 330 640Z',
+    fill: 'url(#boneAP)', stroke: 'rgba(224,251,239,.55)', 'stroke-width': .9
+  }));
+  [0, 1, 2, 3].forEach(i => [-1, 1].forEach(s => apSacrum.appendChild(mk('ellipse', {
+    cx: 330 + s * 13, cy: 661 + i * 18, rx: 4.3, ry: 3.1, fill: '#F4FCF8', 'fill-opacity': .72
+  }))));
+  [0, 1, 2, 3, 4].forEach(i => apSacrum.appendChild(mk('circle', { cx: 330, cy: 654 + i * 17, r: 1.5, fill: 'rgba(240,255,248,.5)' })));
+
+  [['C1', 0], ['T7', 1], ['L4', 2]].forEach(([n, i]) => {
+    const L = apAt(n), g = labs[i], y = L.y.toFixed(1);
+    g.querySelector('path').setAttribute('d', `M${(L.x + 16).toFixed(1)} ${y}H432`);
+    const t = g.querySelector('text');
+    t.setAttribute('x', 438); t.setAttribute('y', (L.y + 3).toFixed(1)); t.setAttribute('text-anchor', 'start');
+  });
+
+  const journey = $('#journey');
+  const panels = [...document.querySelectorAll('.panel')];
+  const dots = [...document.querySelectorAll('.foot__bar button')];
+  const hudFill = $('#hudFill'), stepNum = $('#stepNum'), stepName = $('#stepName');
+  const chip = $('#chip'), chipText = $('#chipText');
+  const NAMES = ['Осанка', 'Проблема', 'Решение', 'Старт'];
+  const BANDS = [[-.2, -.1, .12, .2], [.22, .29, .44, .51], [.56, .63, .75, .82], [.85, .92, 1.2, 1.3]];
+
+  function band(p, a, b, c, d) {
+    if (p <= a || p >= d) return 0;
+    if (p < b) return smooth((p - a) / (b - a));
+    if (p <= c) return 1;
+    return 1 - smooth((p - c) / (d - c));
+  }
+
+  let active = -1, lastChip = '', lastAng = '';
+  function render(p, now) {
+    const t1 = smooth((p - .18) / .16), t2 = smooth((p - .56) / .18);
+    const seated = smooth((p - .13) / .13);
+    draw(mixPts(SLOUCH, FIXED, t2), seated);
+    const apFade = 1 - smooth((p - .08) / .12);
+
+    apG.setAttribute('opacity', apFade.toFixed(3));
+    spineG.setAttribute('opacity', seated.toFixed(3));
+    person.setAttribute('opacity', seated.toFixed(3));
+    chair.setAttribute('opacity', (seated * .85).toFixed(3));
+    desk.setAttribute('opacity', seated.toFixed(3));
+    rings.setAttribute('opacity', (1 - smooth((p - .1) / .14)).toFixed(3));
+    labels.setAttribute('opacity', apFade.toFixed(3));
+    measure.setAttribute('opacity', smooth((p - .72) / .1).toFixed(3));
+
+    panels.forEach((el, i) => {
+      const o = band(p, ...BANDS[i]);
+      el.style.opacity = o.toFixed(3);
+      el.style.transform = `translateY(${((1 - o) * 16).toFixed(1)}px)`;
+      el.style.visibility = o < .01 ? 'hidden' : 'visible';
+      el.style.pointerEvents = o > .6 ? 'auto' : 'none';
+      if (o > .3) el.classList.add('is-on'); else if (o < .15) el.classList.remove('is-on');
+    });
+
+    hudFill.style.transform = `scaleX(${p.toFixed(4)})`;
+
+    const idx = p < .22 ? 0 : p < .52 ? 1 : p < .84 ? 2 : 3;
+    if (idx !== active) {
+      active = idx;
+      stepNum.textContent = String(idx + 1).padStart(2, '0');
+      stepName.textContent = NAMES[idx];
+      dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    }
+
+    const ang = lerp(lerp(2.4, 14.2, t1), .4, t2);
+    angleTxt.textContent = ang.toFixed(1) + '°';
+    let text, cls = 'chip';
+    if (p < .2) text = 'X-Ray · модель позвоночника';
+    else if (p < .56) { text = `Наклон ${ang.toFixed(1)}° · риск`; cls = 'chip warn'; }
+    else if (p < .8) text = 'Выравнивание · в процессе';
+    else { text = '0.4° · осанка в норме'; cls = 'chip ok'; }
+    if (text !== lastChip) { chipText.textContent = text; lastChip = text; }
+    if (cls !== lastAng) { chip.className = cls; lastAng = cls; }
+  }
+
+  let target = 0, cur = 0, calibOpen = false;
+  function frame(now) {
+    if (!calibOpen) {
+      const max = Math.max(1, journey.offsetHeight - innerHeight);
+      target = clamp((scrollY - journey.offsetTop) / max, 0, 1);
+      cur += (target - cur) * .12;
+      if (Math.abs(target - cur) < .0004) cur = target;
+      render(cur, now);
+    }
+    requestAnimationFrame(frame);
+  }
+  draw(SLOUCH, 0);
+  render(0, performance.now());
+  requestAnimationFrame(frame);
+
+  dots.forEach(b => b.addEventListener('click', () => {
+    const max = Math.max(1, journey.offsetHeight - innerHeight);
+    scrollTo({ top: max * parseFloat(b.dataset.go), behavior: 'smooth' });
+  }));
+
+  const CAL0 = [[150,300],[132,228],[170,166],[150,96]];
+  const CAL1 = [[150,300],[147,232],[153,168],[150,96]];
+  const calibPath = $('#calibPath'), calibVertsG = $('#calibVerts');
+  const cv = [];
+  for (let i = 0; i < 16; i++) { const g = vertebra('url(#bone2)', i); calibVertsG.appendChild(g); cv.push(g); }
+
+  function lut4(P) {
+    const n = 48, arr = []; let total = 0, px = 0, py = 0;
+    for (let i = 0; i <= n; i++) {
+      const s = seg(P, 0, i / n);
+      if (i) total += Math.hypot(s.x - px, s.y - py);
+      arr.push({ x: s.x, y: s.y, dx: s.dx, dy: s.dy, len: total });
+      px = s.x; py = s.y;
+    }
+    return { arr, total };
+  }
+  function layoutCalib(t) {
+    const P = CAL0.map((p, i) => [lerp(p[0], CAL1[i][0], t), lerp(p[1], CAL1[i][1], t)]);
+    calibPath.setAttribute('d', `M${P[0][0]} ${P[0][1]}C${P[1][0]} ${P[1][1]} ${P[2][0]} ${P[2][1]} ${P[3][0]} ${P[3][1]}`);
+    const L = lut4(P);
+    for (let i = 0; i < cv.length; i++) {
+      const f = (i + .5) / cv.length, s = atLen(L, f);
+      const rot = Math.atan2(s.dy, s.dx) * 180 / Math.PI + 90;
+      cv[i].setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(.62)`);
+    }
+  }
+  layoutCalib(0);
+
+  const calib = $('#calib'), pctEl = $('#pct'), angleEl = $('#angle'), symEl = $('#sym');
+  const barEl = $('#bar'), titleEl = $('#calibTitle'), textEl = $('#calibText'), stateEl = $('#scanState');
+  const steps = [...document.querySelectorAll('#steps li')];
+  let raf = 0, timer = 0, startAt = 0, running = false, lockY = 0;
+  function lockScroll() {
+    lockY = scrollY;
+    document.body.classList.add('locked');
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${lockY}px`;
+    document.body.style.width = '100%';
+  }
+  function unlockScroll() {
+    document.body.classList.remove('locked');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    scrollTo(0, lockY);
+  }
+
+  const setSteps = v => steps.forEach(li => li.classList.toggle('on', v >= +li.dataset.at));
+
+  function scan(now) {
+    if (!running) return;
+    const t = clamp((now - startAt) / 5600, 0, 1);
+    const e = 1 - Math.pow(1 - t, 3);
+    pctEl.textContent = Math.round(e * 100);
+    angleEl.textContent = (14.2 - 13.8 * e).toFixed(1) + '°';
+    symEl.textContent = Math.round(58 + 42 * e) + '%';
+    barEl.style.width = (e * 100).toFixed(1) + '%';
+    setSteps(e * 100);
+    layoutCalib(e);
+
+    if (t < .25) {
+      titleEl.textContent = 'Сядьте ровно';
+      textEl.textContent = 'Расслабьте плечи, поставьте стопы на пол и смотрите прямо перед собой. Сканирование займёт несколько секунд.';
+      stateEl.textContent = 'Поиск точек';
+    } else if (t < .58) {
+      titleEl.textContent = 'Сканируем изгиб';
+      textEl.textContent = 'Определяем положение грудного и поясничного отделов. Держите голову ровно.';
+      stateEl.textContent = 'Анализ изгиба';
+    } else if (t < .88) {
+      titleEl.textContent = 'Сверяем симметрию';
+      textEl.textContent = 'Проверяем линию плеч и положение центра тяжести. Почти готово.';
+      stateEl.textContent = 'Симметрия';
+    } else {
+      titleEl.textContent = 'Финальная проверка';
+      textEl.textContent = 'Формируем ваш персональный профиль осанки.';
+      stateEl.textContent = 'Профиль';
+    }
+
+    if (t >= 1) {
+      running = false;
+      calib.classList.add('is-done');
+      pctEl.textContent = '100';
+      angleEl.textContent = '0.4°';
+      symEl.textContent = '100%';
+      barEl.style.width = '100%';
+      setSteps(100);
+      layoutCalib(1);
+      titleEl.textContent = 'Калибровка завершена!';
+      textEl.textContent = 'Осанка под контролем. Профиль сохранён — SmartSpine будет сравнивать с ним каждую минуту.';
+      stateEl.textContent = 'Профиль готов';
+      return;
+    }
+    raf = requestAnimationFrame(scan);
+  }
+
+  function start() {
+    clearTimeout(timer);
+    cancelAnimationFrame(raf);
+    running = false;
+    calibOpen = true;
+    calib.classList.add('is-open');
+    calib.classList.remove('is-done');
+    lockScroll();
+    pctEl.textContent = '0';
+    angleEl.textContent = '14.2°';
+    symEl.textContent = '—';
+    barEl.style.width = '0%';
+    titleEl.textContent = 'Сядьте ровно';
+    textEl.textContent = 'Расслабьте плечи, поставьте стопы на пол и смотрите прямо перед собой. Сканирование займёт несколько секунд.';
+    stateEl.textContent = 'Поиск точек';
+    setSteps(0);
+    layoutCalib(0);
+    startAt = performance.now() + 650;
+    timer = setTimeout(() => {
+      if (calibOpen && !calib.classList.contains('is-done')) { running = true; raf = requestAnimationFrame(scan); }
+    }, 650);
+  }
+
+  function close() {
+    running = false;
+    cancelAnimationFrame(raf);
+    clearTimeout(timer);
+    calib.classList.remove('is-open');
+    unlockScroll();
+    calibOpen = false;
+  }
+
+  $('#startCalib').addEventListener('click', start);
+  $('#closeCalib').addEventListener('click', close);
+  $('#finish').addEventListener('click', close);
+  $('#again').addEventListener('click', start);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && calibOpen) close(); });
+})();
+</script>
+</body>
+</html>

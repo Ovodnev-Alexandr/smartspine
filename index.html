@@ -933,7 +933,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (camPromise) return camPromise;
     camPromise = (async () => {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 } } });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320, max: 640 }, height: { ideal: 240, max: 480 }, frameRate: { ideal: 15, max: 15 } } });
         video.srcObject = pipFeed.srcObject = stream;
         await Promise.all([video.play().catch(() => {}), pipFeed.play().catch(() => {})]);
         pip.classList.remove('off');

@@ -19,7 +19,7 @@ from mediapipe.tasks.python import vision
 import smartspine as pg
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "models", "pose_landmarker_full.task")
+MODEL_PATH = os.path.join(BASE_DIR, "models", "pose_landmarker_lite.task")
 
 
 def main():
@@ -40,8 +40,9 @@ def main():
         cap = cv2.VideoCapture(0)
     cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
     cap.set(cv2.CAP_PROP_FPS, 30)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 320)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 240)
+    cap.set(cv2.CAP_PROP_FPS, 15)
 
     print("Смотрите в камеру, сядьте ровно. Сбор 5 секунд...", flush=True)
     t0 = time.perf_counter()

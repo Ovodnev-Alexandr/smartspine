@@ -34,7 +34,7 @@ APP_ID = "SmartSpine"
 APP_NAME = "SmartSpine"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
-MODEL_PATH = os.path.join(BASE_DIR, "models", "pose_landmarker_full.task")
+MODEL_PATH = os.path.join(BASE_DIR, "models", "pose_landmarker_lite.task")
 LOG_DIR = os.path.join(BASE_DIR, "logs")
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -66,7 +66,7 @@ STATUS_MAP = {
 
 DEFAULT_CONFIG = {
     "camera_index": 0,
-    "process_fps": 8,
+    "process_fps": 3,
     "calibration_seconds": 3.0,
     "bad_seconds": 8.0,
     "alert_cooldown_seconds": 90.0,
@@ -422,9 +422,9 @@ class CameraStream:
         if cap.isOpened():
             # MJPG обязателен: YUY2 на USB 2.0 отдаёт ~1 кадр/с и подвисает.
             cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-            cap.set(cv2.CAP_PROP_FPS, 30)
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+            cap.set(cv2.CAP_PROP_FPS, 15)
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 320)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 240)
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
         return cap
 
@@ -528,7 +528,7 @@ class Monitor(threading.Thread):
             self.publish(status="error")
 
     def _loop(self):
-        fps = max(1.0, float(self.cfg.get("process_fps", 8)))
+        fps = max(1.0, float(self.cfg.get("process_fps", 3)))
         frame_dt = 1.0 / fps
         alpha = 1.0 - math.exp(-frame_dt / 0.7)
 

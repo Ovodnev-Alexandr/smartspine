@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('smartSpine', {
   getAutostart: () => ipcRenderer.invoke('get-autostart'),
   setAutostart: (value) => ipcRenderer.invoke('set-autostart', value),
   hideWindow: () => ipcRenderer.send('hide-window'),
+  toggleMaximize: () => ipcRenderer.send('toggle-maximize'),
   quit: () => ipcRenderer.send('quit-app'),
   onSnooze: (cb) => ipcRenderer.on('snooze', (e, ms) => cb(ms)),
   onAutostartChanged: (cb) => ipcRenderer.on('autostart-changed', (e, value) => cb(value)),

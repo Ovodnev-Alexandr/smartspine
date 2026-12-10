@@ -7,10 +7,9 @@
 <link rel="icon" type="image/png" href="img/logo.png">
 <link rel="apple-touch-icon" href="img/logo.png">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
   :root { --green:#0a5c36; --green-light:#1a8a4f; --green-glow:rgba(26,138,79,0.2); --bg:#f4f9f6; --red:#e63946; --gray:#e0e0e0; }
   * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
-  body { font-family:'Inter',sans-serif; background:#dce6e0; display:flex; justify-content:center; align-items:center; min-height:100vh; overflow:hidden; }
+  body { font-family:'Segoe UI Variable Text','Segoe UI','Inter',sans-serif; background:#dce6e0; display:flex; justify-content:center; align-items:center; min-height:100vh; overflow:hidden; }
   .app-container { width:100%; max-width:420px; height:90vh; max-height:850px; background:var(--bg); border-radius:40px; box-shadow:0 30px 80px rgba(0,0,0,0.15), inset 0 0 0 2px rgba(255,255,255,0.5); position:relative; overflow:hidden; display:flex; flex-direction:column; }
   #webgl-canvas { position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; transition:opacity 0.6s; }
   #main-ui { position:absolute; top:0; left:0; width:100%; height:100%; z-index:10; display:flex; flex-direction:column; transition:opacity 0.4s; padding-bottom:80px; }
@@ -51,8 +50,8 @@
   .list-item p { font-size:0.75rem; color:#6b8f7b; margin-top:4px; }
   .list-badge { background:var(--green); color:#fff; padding:6px 12px; border-radius:10px; font-size:0.75rem; font-weight:600; cursor:pointer; }
   .list-badge:active { transform:scale(0.9); }
-  .chart-container { height:210px; display:flex; align-items:stretch; justify-content:space-between; gap:6px; padding-top:26px; margin-bottom:12px; }
-  .bar-item { flex:1; display:flex; flex-direction:column; align-items:center; min-width:0; cursor:pointer; }
+  .chart-container { height:210px; display:flex; align-items:stretch; justify-content:center; gap:8px; padding-top:26px; margin:0 auto 12px; }
+  .bar-item { flex:0 0 44px; display:flex; flex-direction:column; align-items:center; min-width:0; cursor:pointer; }
   .bar-track { width:100%; flex:1; display:flex; align-items:flex-end; }
   .bar { width:100%; border-radius:8px 8px 0 0; position:relative; transition:transform .25s, box-shadow .25s, filter .25s; transform-origin:bottom; }
   .bar::after { content:attr(data-val); position:absolute; top:-19px; left:50%; transform:translateX(-50%); font-size:0.68rem; font-weight:700; color:#0a5c36; opacity:0.8; white-space:nowrap; }
@@ -66,7 +65,7 @@
   .bar-item[data-day="Вс"] .bar { background:#1b4332; }
   .bar-day { margin-top:8px; font-size:0.72rem; font-weight:600; color:#6b8f7b; transition:color .25s; }
   .bar-item.active .bar-day { color:#0a5c36; }
-  .progress-info { text-align:center; color:#333; font-size:0.9rem; background:#fff; padding:14px 15px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.05); min-height:70px; display:flex; flex-direction:column; justify-content:center; transition:opacity .25s; }
+  .progress-info { text-align:center; color:#333; font-size:0.9rem; background:#fff; padding:14px 15px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.05); min-height:70px; max-width:560px; margin:0 auto; display:flex; flex-direction:column; justify-content:center; transition:opacity .25s; }
   .progress-info span { font-size:0.82rem; color:#555; margin-top:5px; display:inline-block; }
   .progress-label { text-align:center; font-size:0.8rem; color:#6b8f7b; margin-top:10px; font-weight:600; }
   .settings-section { background:#fff; border-radius:20px; padding:15px 20px; margin-bottom:20px; box-shadow:0 4px 15px rgba(0,0,0,0.03); }
@@ -145,8 +144,81 @@
   .pa-title { font-size:1.05rem; font-weight:800; color:var(--green); }
   .pa-sub { font-size:.75rem; color:#6b8f7b; margin-top:3px; }
   .pa-hide { position:absolute; right:12px; top:12px; width:26px; height:26px; border:0; border-radius:50%; background:#f4f9f6; color:#6b8f7b; cursor:pointer; }
+  .window-tools{position:absolute;right:18px;top:24px;z-index:60;display:flex;gap:7px}.window-tools button{border:0;border-radius:10px;padding:7px 10px;background:#eaf3ed;color:var(--green);font-size:12px;cursor:pointer}
+  @media(min-width:700px) and (min-height:700px){body{background:#dce6e0}.app-container{max-width:none;height:100vh;max-height:none;border-radius:0}.bottom-nav{border-radius:0}.gauge{width:280px;height:280px}.gauge-value{font-size:6rem}.gauge-label{font-size:.8rem;letter-spacing:1.5px}.chart-container{height:260px;gap:10px}.bar-item{flex:0 0 64px}}
+  @keyframes ssRise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+  #main-ui .brand { animation:ssRise .6s ease both; }
+  #main-ui .safety-badge { animation:ssRise .6s .06s ease both; }
+  #main-ui .gauge-container { animation:ssRise .75s .12s ease both; }
+  #main-ui .stats-row { animation:ssRise .7s .2s ease both; }
+  #main-ui .action-area { animation:ssRise .7s .26s ease both; }
   @keyframes scan { 0% { top:0; opacity:0; } 10% { opacity:1; } 90% { opacity:1; } 100% { top:100%; opacity:0; } }
   @keyframes gaugeGlow { 0%,100% { box-shadow:0 0 30px rgba(26,138,79,0.15); } 50% { box-shadow:0 0 50px rgba(26,138,79,0.4); } }
+
+
+/* SmartSpine minimal scroll introduction */
+#ss-intro{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;overflow:hidden;padding:7vw 8vw;background:linear-gradient(115deg,#f7fbf8 0%,#edf6f0 100%);color:#123d2a;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s,visibility .7s;font-family:'Segoe UI Variable Text','Segoe UI',Inter,sans-serif}
+#ss-intro.show{opacity:1;visibility:visible;pointer-events:auto}
+#ss-intro:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 76% 50%,#d6eddd 0,transparent 46%);pointer-events:none}
+.ss-intro-copy{position:relative;z-index:4;width:min(58%,760px);margin-left:2vw;min-height:min(60vh,440px);display:flex;flex-direction:column;justify-content:center}
+.ss-kicker{position:absolute;top:0;left:0;font-size:11px;letter-spacing:5px;color:#71927c;font-weight:700}
+.ss-step{position:absolute;left:0;top:50%;width:100%;transform:translateY(-50%);opacity:0;transition:opacity .4s ease;pointer-events:none}
+.ss-step.active{opacity:1;pointer-events:auto}
+.ss-step.leaving{opacity:0;pointer-events:none}
+.ss-step h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(42px,6vw,92px);font-weight:400;line-height:1.03;letter-spacing:-.02em;margin:0 0 22px;color:#164a30}
+.ss-step p{font-family:'Segoe UI Variable Text','Segoe UI',sans-serif;font-size:clamp(17px,1.7vw,23px);line-height:1.6;color:#5f7f6b;max-width:620px;margin:0;font-weight:400}
+.ss-quote{font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#64836e;font-style:italic;margin-top:36px}
+.ss-scroll-hint{position:absolute;left:0;bottom:0;font-size:10px;letter-spacing:2px;color:#91a99a;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.ss-scroll-hint:before{content:"";width:30px;height:1px;background:#91b99c}
+.ss-progress{position:absolute;left:8vw;bottom:7vh;display:flex;gap:7px;z-index:5}
+.ss-progress i{width:18px;height:2px;background:#c9dbce;transition:width .4s,background .4s}
+.ss-progress i.active{width:36px;background:#43875b}
+.ss-art{position:absolute;z-index:2;right:5%;top:0;width:54%;height:100%;pointer-events:none}
+#ss-intro-canvas{position:absolute;inset:0;width:100%;height:100%}
+  .ss-art:before{content:"";position:absolute;left:50%;top:50%;width:min(46vw,620px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#d8efe0aa 0,#eaf6ee55 38%,transparent 70%);filter:blur(6px);animation:ssGlow 7s ease-in-out infinite}
+  @keyframes ssGlow{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(1)}50%{opacity:.85;transform:translate(-50%,-50%) scale(1.06)}}
+.ss-leaf{position:absolute;width:13px;height:23px;background:linear-gradient(145deg,#a4d5ae,#4b9563);border-radius:100% 0 100% 0;opacity:.5;animation:ssLeafDrift 13s linear infinite}
+.ss-leaf.l1{left:16%;top:20%}.ss-leaf.l2{right:13%;top:32%;animation-delay:-5s}.ss-leaf.l3{left:26%;bottom:16%;animation-delay:-8s}
+@keyframes ssLeafDrift{0%{transform:translate3d(0,35px,0) rotate(0);opacity:0}20%{opacity:.55}80%{opacity:.4}100%{transform:translate3d(35px,-130px,0) rotate(230deg);opacity:0}}
+#ss-language{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#f7fbf8f2;backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#ss-language.show{opacity:1;visibility:visible}
+.ss-lang-card{text-align:center}
+.ss-lang-card h2{font-size:clamp(28px,4vw,46px);font-weight:500;letter-spacing:-.04em;color:#164a30;margin-bottom:12px}
+.ss-lang-card p{color:#718b7a;font-size:14px;margin-bottom:28px}
+.ss-lang-options{display:flex;gap:12px;justify-content:center}
+.ss-lang-options button{border:1px solid #c9dfcf;background:#fff;color:#245a38;padding:13px 22px;border-radius:999px;font:600 13px Inter,sans-serif;cursor:pointer;transition:.25s}
+.ss-lang-options button:hover{background:#e8f4eb;transform:translateY(-2px)}
+#ss-name{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#f7fbf8f2;backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#ss-name.show{opacity:1;visibility:visible}
+.ss-name-card{text-align:center;width:min(460px,86vw)}
+.ss-name-card h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,3.6vw,44px);font-weight:400;letter-spacing:-.02em;color:#164a30;margin-bottom:10px}
+.ss-name-card p{color:#718b7a;font-size:14px;margin-bottom:26px}
+.ss-name-card input{width:100%;padding:14px 18px;border:1px solid #c9dfcf;border-radius:14px;background:#fff;color:#164a30;font:500 17px 'Segoe UI',sans-serif;outline:none;text-align:center;margin-bottom:16px}
+.ss-name-card input:focus{border-color:#43875b;box-shadow:0 0 0 4px #43875b22}
+.ss-name-card button{border:0;background:#0a5c36;color:#fff;padding:14px 30px;border-radius:999px;font:600 14px 'Segoe UI',sans-serif;cursor:pointer;transition:.25s}
+.ss-name-card button:hover{background:#127a47;transform:translateY(-1px)}
+#ss-greet{position:fixed;inset:0;z-index:100001;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(115deg,#f7fbf8,#edf6f0);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+#ss-greet.show{opacity:1;visibility:visible}
+.ss-greet-text{font-family:'Segoe Script','Comic Sans MS',cursive;font-size:clamp(40px,7vw,96px);color:#0a5c36;white-space:nowrap;padding:0 .05em;line-height:1.15}
+.ss-letter{display:inline-block;opacity:0;will-change:transform,opacity,filter}
+#ss-greet.show .ss-letter{animation:ssLetter .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes ssLetter{0%{opacity:0;transform:translateY(12px) rotate(-8deg) scale(.9);filter:blur(3px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1);filter:blur(0)}}
+.ss-greet-wrap{position:relative;display:inline-block;padding-bottom:22px}
+.ss-greet-underline{position:absolute;left:2%;bottom:0;width:96%;height:14px;overflow:visible}
+.ss-greet-underline path{fill:none;stroke:#3f8f60;stroke-width:3;stroke-linecap:round;stroke-dasharray:700;stroke-dashoffset:700}
+#ss-greet.show .ss-greet-underline path{animation:ssUnderline 1.1s cubic-bezier(.4,0,.3,1) 1.5s forwards}
+@keyframes ssUnderline{to{stroke-dashoffset:0}}
+.ss-greet-sub{margin-top:18px;color:#7a9a86;font:400 12px 'Segoe UI',sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:0;transition:opacity .6s 2.4s}
+#ss-greet.show .ss-greet-sub{opacity:1}
+#ss-name.show .ss-name-card h2{animation:ssNameIn .55s cubic-bezier(.2,.8,.3,1) both}
+#ss-name.show .ss-name-card p{animation:ssNameIn .55s cubic-bezier(.2,.8,.3,1) .07s both}
+#ss-name.show .ss-name-card input{animation:ssNameIn .55s cubic-bezier(.2,.8,.3,1) .14s both}
+#ss-name.show .ss-name-card button{animation:ssNameIn .55s cubic-bezier(.2,.8,.3,1) .21s both}
+@keyframes ssNameIn{from{opacity:0;transform:translateY(16px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+#ss-name.show .ss-name-card input:focus{animation:ssNameIn .55s .14s both,ssInputPulse 2.4s ease-in-out .8s infinite}
+@keyframes ssInputPulse{0%,100%{box-shadow:0 0 0 4px #43875b22}50%{box-shadow:0 0 0 7px #43875b14}}
+@media(max-width:700px){#ss-intro{padding:10vw 8vw;align-items:flex-start} .ss-intro-copy{width:88%;margin:16vh 0 0}.ss-art{right:-15%;width:85%;opacity:.55}.ss-step h1{font-size:clamp(38px,10.5vw,62px);line-height:1.04}.ss-step p{font-size:16px;max-width:330px}.ss-progress{left:8vw;bottom:8vh}}
+@media(prefers-reduced-motion:reduce){#ss-intro *,#ss-intro *:before,#ss-intro *:after{animation:none!important;transition:none!important}}
 </style>
 <script type="module">
   import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/vision_bundle.mjs";
@@ -156,7 +228,26 @@
 </head>
 <body>
 
+
+<div id="ss-intro" aria-label="SmartSpine introduction">
+ <div class="ss-intro-copy">
+  <div class="ss-kicker">SMARTSPINE</div>
+  <div class="ss-step active"><h1 data-ru="Начни с малого." data-en="Start with something small.">Начни с малого.</h1><p data-ru="Почувствуй, как меняется привычка." data-en="Feel how a small habit can change.">Почувствуй, как меняется привычка.</p></div>
+  <div class="ss-step"><h1 data-ru="Следи за своей осанкой." data-en="Keep an eye on your posture.">Следи за своей осанкой.</h1><p data-ru="Замечай положение спины каждый день." data-en="Notice how you sit and stand.">Замечай положение спины каждый день.</p></div>
+  <div class="ss-step"><h1 data-ru="Двигайся осознанно." data-en="Move with intention.">Двигайся осознанно.</h1><p data-ru="Короткие упражнения поддержат твой ритм." data-en="Short exercises help you stay consistent.">Короткие упражнения поддержат твой ритм.</p></div>
+  <div class="ss-step"><h1 data-ru="Замечай свой прогресс." data-en="Notice your progress.">Замечай свой прогресс.</h1><p data-ru="Маленькие шаги складываются в результат." data-en="Small steps add up over time.">Маленькие шаги складываются в результат.</p><blockquote class="ss-quote" data-ru="«Твой путь к лучшей осанке начинается сегодня»" data-en="“Your journey to better posture begins today.”">«Твой путь к лучшей осанке начинается сегодня»</blockquote></div>
+  <div class="ss-scroll-hint" data-ru="Прокрути колесо, чтобы продолжить" data-en="Scroll to continue">Прокрути колесо, чтобы продолжить</div>
+ </div>
+ <div class="ss-art" aria-hidden="true"><canvas id="ss-intro-canvas"></canvas><i class="ss-leaf l1"></i><i class="ss-leaf l2"></i><i class="ss-leaf l3"></i></div>
+ <div class="ss-progress"><i class="active"></i><i></i><i></i><i></i></div>
+ <div id="ss-language"><div class="ss-lang-card"><h2 data-ru="Выбери язык" data-en="Choose your language">Выбери язык</h2><p data-ru="На каком языке продолжим?" data-en="Which language would you like to use?">На каком языке продолжим?</p><div class="ss-lang-options"><button data-lang="ru">🇷🇺 Русский</button><button data-lang="en">🇬🇧 English</button></div></div></div>
+ <div id="ss-name"><div class="ss-name-card"><h2 data-ru="Как к вам обращаться?" data-en="What should we call you?">Как к вам обращаться?</h2><p data-ru="Это останется только на этом устройстве" data-en="This stays on this device only">Это останется только на этом устройстве</p><input id="ss-name-input" maxlength="24" autocomplete="off" placeholder="Ваше имя"><button id="ss-name-ok" data-ru="Продолжить" data-en="Continue">Продолжить</button></div></div>
+</div>
+
+<div id="ss-greet"><div class="ss-greet-wrap"><div class="ss-greet-text" id="ss-greet-text">Привет</div><svg class="ss-greet-underline" viewBox="0 0 600 16" preserveAspectRatio="none" aria-hidden="true"><path d="M4 11 C 110 3, 220 14, 330 8 S 520 4, 596 10"/></svg></div><div class="ss-greet-sub">SmartSpine</div></div>
+
 <div class="app-container">
+  <div class="window-tools"><button id="window-toggle" title="Развернуть / восстановить">⛶</button></div>
   <div id="webgl-canvas"></div>
 
   <div class="posture-alert" id="posture-alert">
@@ -242,7 +333,7 @@
   <div class="tab-content" id="tab-profile">
     <div class="tab-header">Настройки</div>
     <div class="tab-body">
-      <div class="settings-section"><h3>Работа приложения</h3>
+      <div class="settings-section"><h3>Работа приложения</h3><div class="toggle-row"><div><div class="toggle-label">Язык / Language</div><div class="toggle-desc">Выбрать язык приложения</div></div><button id="change-language" style="border:0;border-radius:10px;padding:8px 12px;background:#eef5f0;color:var(--green);font-weight:700;cursor:pointer">Русский / English</button></div>
         <div class="toggle-row"><div><div class="toggle-label">Фоновый режим</div><div class="toggle-desc">Следить за осанкой при свернутом окне</div></div>
           <label class="toggle-switch"><input type="checkbox" id="toggle-bg" checked><span class="slider"></span></label></div>
         <div class="toggle-row"><div><div class="toggle-label">Автозапуск с Windows</div><div class="toggle-desc">Открывать SmartSpine при входе в систему</div></div>
@@ -313,7 +404,7 @@
         <ul>
           <li>Движения медленные, без рывков и резких амплитуд.</li>
           <li>Лёгкое напряжение — нормально. Острая боль — сигнал остановиться.</li>
-          <li>Эффект даёт укрепление мышц и регулярность, а не насильственное удержание позы.</li>
+          <li>Эффект даёт укрепление мышц и регулярность; насильственное «выпрямление» через боль не нужно.</li>
           <li>Дышите ровно, не задерживайте дыхание.</li>
           <li>При грыже, протрузии, травме или после операции — сначала консультация врача.</li>
         </ul>
@@ -328,6 +419,17 @@
           <li>Каждые 30–45 минут — перерыв 2–3 минуты: встать, размяться, пройтись.</li>
           <li>Правило 20–20–20: каждые 20 минут смотреть 20 секунд на объект в 6 метрах.</li>
           <li>Меняйте позу и положение ног, не сидите неподвижно часами.</li>
+        </ul>
+
+        <h4>Ровная осанка в течение дня</h4>
+        <p>Держать осанку постоянно — не вредно. Это естественное для позвоночника положение: нагрузка распределяется равномерно, а мышцы работают в комфортном режиме. Вред приносит не сама ровная спина, а насильственное «выпрямление» через боль и многочасовое неподвижное сидение.</p>
+        <p>Безопасность спины — это не только упражнения. Она складывается из повседневных привычек:</p>
+        <ul>
+          <li>удобное рабочее место: высота стола, кресла и монитора;</li>
+          <li>регулярные перерывы и движение в течение дня;</li>
+          <li>достаточный сон и удобный матрас;</li>
+          <li>адекватные нагрузки без резких движений;</li>
+          <li>внимание к сигналам тела: боль — повод остановиться.</li>
         </ul>
 
         <h4>Официальные рекомендации и исследования</h4>
@@ -367,6 +469,215 @@
 <script src="vendor/three.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  // Язык интерфейса и первое приветствие
+  const EN = {
+    'Исправьте осанку':'Correct your posture','Вы сутулитесь':'You are slouching','Безопасность упражнений':'Exercise safety','Подробнее →':'Learn more →','Индекс осанки':'Posture score','камера':'camera','наклон спины':'back tilt','ровной осанки':'good posture','Начать калибровку':'Start calibration','Упражнения':'Exercises','Разминка шеи':'Neck stretch','Наклоны к плечу с контролем позы':'Tilt toward each shoulder with posture control','Начать':'Start','Кошачья поза':'Cat-cow stretch','Мобилизация позвоночника':'Spinal mobility','Планка':'Plank','Укрепление глубоких мышц кора':'Strengthen deep core muscles','Прогресс':'Progress','Настройки':'Settings','Пн':'Mon','Вт':'Tue','Ср':'Wed','Чт':'Thu','Пт':'Fri','Сб':'Sat','Вс':'Sun','Прогноз за неделю · наведите на столбик для деталей':'Weekly overview · hover over a bar for details','Работа приложения':'App settings','Фоновый режим':'Background mode','Следить за осанкой при свернутом окне':'Monitor posture while the window is minimized','Автозапуск с Windows':'Launch at Windows startup','Открывать SmartSpine при входе в систему':'Open SmartSpine when you sign in','Работа в трее':'Run in system tray','При закрытии окна слежение продолжается':'Monitoring continues when the window is closed','Вкл.':'On','Свернуть в трей':'Minimize to tray','Выход':'Quit','Осанка':'Posture','Упражнение':'Exercise','Инструкция...':'Instructions...','Чем помогает и безопасность':'Benefits & safety','Старт':'Start','Правильность выполнения':'Form accuracy','Выполняйте...':'Follow the instructions...','Прервать':'Stop','Согласие на обработку данных':'Data processing consent','Для анализа используется':'Analysis uses','Видео обрабатывается локально.':'Video is processed locally.','Отмена':'Cancel','Согласен':'I agree','Понятно':'Got it','Анализ...':'Analyzing...','Повторить':'Retry','Загрузка камеры...':'Loading camera...','Сядьте ровно...':'Sit upright...','Калибровка завершена ✓':'Calibration complete ✓','Онлайн':'Online','Завершено!':'Completed!','Отличная работа. Спина скажет вам спасибо.':'Great job. Your back will thank you.','Помогает.':'Benefits.','Безопасность.':'Safety.','Скрыть':'Hide','Пауза 15 мин':'Snooze 15 min','Язык / Language':'Language','Выбрать язык приложения':'Choose app language',
+    'Рекомендации основаны на принципах физиотерапии: плавность, регулярность и отсутствие боли. Резкие попытки «выпрямиться силой» могут вызвать мышечный спазм и нарушить естественные изгибы позвоночника.':'These recommendations follow physiotherapy principles: smooth movement, consistency and no pain. Forcing your body to straighten can cause muscle spasms and disturb the spine’s natural curves.',
+    'Ключевые принципы':'Key principles','Движения медленные, без рывков и резких амплитуд.':'Move slowly, without jerking or forcing the range of motion.','Лёгкое напряжение — нормально. Острая боль — сигнал остановиться.':'Mild tension is normal. Sharp pain is a signal to stop.','Эффект даёт укрепление мышц и регулярность; насильственное «выпрямление» через боль не нужно.':'Muscle strengthening and consistency bring results; never force your posture through pain.','Дышите ровно, не задерживайте дыхание.':'Breathe steadily; do not hold your breath.','При грыже, протрузии, травме или после операции — сначала консультация врача.':'If you have a hernia, disc protrusion, injury or recent surgery, consult a doctor first.','Ровная осанка за компьютером':'Good posture at your computer','Ровная осанка в течение дня':'Good posture throughout the day','Официальные рекомендации и исследования':'Official guidance and research','Материалы носят информационный характер и не заменяют консультацию врача.':'This information is educational and does not replace medical advice.',
+    'Медленно наклоняйте голову к правому плечу, затем к левому. Следите за индикатором правильности. Спина прямая.':'Slowly tilt your head toward your right shoulder, then your left. Follow the form indicator and keep your back straight.','Снимает напряжение с шеи и плеч, помогает держать голову ровно за компьютером.':'Relieves neck and shoulder tension and helps keep your head aligned at your desk.','Движения плавные, без рывков. При боли в шее не давите через силу.':'Move smoothly without jerking. Do not force the movement if your neck hurts.','На вдохе округлите спину вверх, на выдохе прогнитесь. Дышите ровно.':'Inhale and round your back upward; exhale and gently arch. Breathe steadily.','Мобилизует позвоночник и снимает скованность в пояснице.':'Mobilizes the spine and relieves lower-back stiffness.','Не прогибайтесь слишком глубоко. При боли в спине уменьшите амплитуду.':'Do not arch too deeply. Reduce the range of motion if your back hurts.','Упритесь локтями и носками в пол. Держите тело ровно, не прогибайте поясницу.':'Rest on your elbows and toes. Keep your body straight and do not arch your lower back.','Укрепляет мышцы кора и спины — помогает удерживать ровную осанку.':'Strengthens your core and back muscles, helping you maintain good posture.','Держите поясницу ровно, без провисания. При дискомфорте завершите упражнение.':'Keep your lower back straight without sagging. Stop if you feel discomfort.'
+  };
+  // Заставка: та же сцена позвоночника, что и на главном экране
+  (() => {
+    const host = document.querySelector('.ss-art'), canvas = document.getElementById('ss-intro-canvas');
+    if (!window.THREE || !host || !canvas) return;
+    try {
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xf7fbf8, 0.03);
+      const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+      camera.position.set(0, 0, 12);
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x000000, 0);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const dir = new THREE.DirectionalLight(0xffffff, 0.8); dir.position.set(5, 10, 7); scene.add(dir);
+      const point = new THREE.PointLight(0x0a5c36, 1.5, 20); point.position.set(-5, -5, 5); scene.add(point);
+
+      const spine = new THREE.Group(); scene.add(spine);
+      const sm = new THREE.MeshStandardMaterial({ color: 0x1a8a4f, roughness: 0.2, metalness: 0.5, emissive: 0x0a5c36, emissiveIntensity: 0.1 });
+      const discMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.8 });
+      for (let i = 0; i < 14; i++) {
+        const t = i / 13, y = (t - 0.5) * 10, x = Math.sin(t * Math.PI * 2) * 1.5;
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.5, 16), sm);
+        m.position.set(x, y, 0); m.rotation.z = Math.cos(t * Math.PI * 2) * 0.5; spine.add(m);
+        if (i < 13) {
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 16), discMat);
+          disc.position.set(x, y + 0.35, 0); disc.rotation.z = Math.cos(t * Math.PI * 2) * 0.5; spine.add(disc);
+        }
+      }
+
+      const leafTex1 = (() => {
+        const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#2a9d5c'; ctx.beginPath(); ctx.ellipse(32, 32, 12, 28, Math.PI / 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1a8a4f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(20, 44); ctx.lineTo(44, 20); ctx.stroke();
+        return new THREE.CanvasTexture(c);
+      })();
+      const leafTex2 = (() => {
+        const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0a5c36';
+        ctx.beginPath(); ctx.moveTo(32, 5); ctx.quadraticCurveTo(60, 30, 32, 60); ctx.quadraticCurveTo(4, 30, 32, 5); ctx.fill();
+        ctx.strokeStyle = '#d8f3dc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(32, 10); ctx.lineTo(32, 55); ctx.stroke();
+        return new THREE.CanvasTexture(c);
+      })();
+      const leafMat1 = new THREE.MeshStandardMaterial({ map: leafTex1, transparent: true, side: THREE.DoubleSide, roughness: 0.6, depthWrite: false });
+      const leafMat2 = new THREE.MeshStandardMaterial({ map: leafTex2, transparent: true, side: THREE.DoubleSide, roughness: 0.6, depthWrite: false });
+      const leaves = [];
+      for (let i = 0; i < 36; i++) {
+        const leaf = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), Math.random() > 0.5 ? leafMat1 : leafMat2);
+        leaf.position.set((Math.random() - 0.5) * 25, (Math.random() - 0.5) * 26, (Math.random() - 0.5) * 16 - 6);
+        leaf.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+        leaf.userData = { speedY: 0.01 + Math.random() * 0.02, offset: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.01, scale: 0.5 + Math.random() * 0.5 };
+        leaf.scale.setScalar(leaf.userData.scale);
+        scene.add(leaf); leaves.push(leaf);
+      }
+
+      const resize = () => {
+        const w = host.clientWidth, h = host.clientHeight;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      resize(); window.addEventListener('resize', resize);
+
+      let raf = 0; const clock = new THREE.Clock();
+      const animate = () => {
+        raf = requestAnimationFrame(animate);
+        if (document.hidden) return;
+        const t = clock.getElapsedTime();
+        spine.rotation.y = Math.sin(t * 0.4) * 0.2;
+        spine.position.y = Math.sin(t * 1.2) * 0.15;
+        point.intensity = 1.5 + Math.sin(t * 1.5) * 0.4;
+        leaves.forEach(leaf => {
+          leaf.position.y -= leaf.userData.speedY;
+          leaf.position.x += Math.sin(t * 1.5 + leaf.userData.offset) * 0.008;
+          leaf.rotation.z += leaf.userData.rotSpeed;
+          leaf.rotation.x += leaf.userData.rotSpeed * 0.5;
+          if (leaf.position.y < -15) { leaf.position.y = 15; leaf.position.x = (Math.random() - 0.5) * 25; leaf.position.z = (Math.random() - 0.5) * 16 - 6; }
+        });
+        renderer.render(scene, camera);
+      };
+      const playIntro = () => { if (!raf) animate(); };
+      const pauseIntro = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+      document.addEventListener('ss-intro', e => e.detail ? playIntro() : pauseIntro());
+      playIntro();
+      document.addEventListener('visibilitychange', () => { if (document.hidden) pauseIntro(); else playIntro(); });
+    } catch (e) { console.warn('Intro 3D fallback enabled:', e); }
+  })();
+  let lang = localStorage.getItem('ss_lang') || 'ru';
+  const translate = () => {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-ru][data-en]').forEach(el=>{const v=el.getAttribute(lang==='en'?'data-en':'data-ru');if(v && el.innerHTML!==v)el.innerHTML=v;});
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n; while ((n = walk.nextNode())) {
+      if (!n.__ssOriginal) n.__ssOriginal = n.nodeValue;
+      const original = n.__ssOriginal, key = original.trim();
+      const translated = lang === 'en' ? (EN[key] || key) : key;
+      if (original.trim()) { const next = original.replace(key, translated); if (n.nodeValue !== next) n.nodeValue = next; }
+    }
+    document.querySelectorAll('[data-info],[data-day]').forEach(el=>['data-info','data-day'].forEach(a=>{
+      const k='__ss_'+a; if(!el[k])el[k]=el.getAttribute(a)||''; const v=el[k]; if(EN[v]){const next=lang==='en'?EN[v]:v;if(el.getAttribute(a)!==next)el.setAttribute(a,next);}
+    }));
+    document.querySelectorAll('[title],[aria-label]').forEach(el=>['title','aria-label'].forEach(a=>{
+      const k='__ss_'+a; if(!el[k])el[k]=el.getAttribute(a)||''; const v=el[k]; if(EN[v]){const next=lang==='en'?EN[v]:v;if(el.getAttribute(a)!==next)el.setAttribute(a,next);}
+    }));
+  };
+  const intro = document.getElementById('ss-intro');
+  new MutationObserver(() => document.dispatchEvent(new CustomEvent('ss-intro', { detail: intro.classList.contains('show') }))).observe(intro, { attributes: true, attributeFilter: ['class'] });
+  document.dispatchEvent(new CustomEvent('ss-intro', { detail: intro.classList.contains('show') }));
+  const languagePanel = document.getElementById('ss-language');
+  const namePanel = document.getElementById('ss-name');
+  const nameInput = document.getElementById('ss-name-input');
+  const greet = document.getElementById('ss-greet');
+  const greetText = document.getElementById('ss-greet-text');
+  let greetTimer = 0;
+  const showGreeting = (name) => {
+    if (!name) return;
+    clearTimeout(greetTimer);
+    const msg = (lang === 'en' ? 'Hi, ' : 'Привет, ') + name;
+    greetText.innerHTML = '';
+    [...msg].forEach((ch, i) => {
+      const sp = document.createElement('span');
+      sp.className = 'ss-letter';
+      sp.textContent = ch === ' ' ? '\u00A0' : ch;
+      sp.style.animationDelay = (0.12 + i * 0.055) + 's';
+      greetText.appendChild(sp);
+    });
+    greet.classList.remove('show');
+    void greet.offsetWidth;
+    greet.classList.add('show');
+    greetTimer = setTimeout(() => greet.classList.remove('show'), 3800);
+  };
+  const chooseLanguage = value => {
+    lang = value; localStorage.setItem('ss_lang', value);
+    translate(); languagePanel.classList.remove('show');
+    namePanel.classList.add('show');
+    setTimeout(() => nameInput.focus(), 400);
+  };
+  const finishName = () => {
+    const name = nameInput.value.trim().slice(0, 24);
+    localStorage.setItem('ss_seen_v2', '1');
+    if (name) localStorage.setItem('ss_name', name);
+    namePanel.classList.remove('show');
+    intro.classList.remove('show');
+    if (name) showGreeting(name);
+  };
+  document.getElementById('ss-name-ok').addEventListener('click', finishName);
+  nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') finishName(); });
+  const showIntro = () => { intro.classList.add('show'); };
+  const slides = [...intro.querySelectorAll('.ss-step')];
+  const bars = [...intro.querySelectorAll('.ss-progress i')];
+  // Разбивка текста на строки для поcтрочной анимации
+  const splitLines = (el) => {
+    if (!el.__ru) { el.__ru = el.getAttribute('data-ru') || el.textContent; el.__en = el.getAttribute('data-en') || ''; el.removeAttribute('data-ru'); el.removeAttribute('data-en'); }
+    const text = (lang === 'en' && el.__en) ? el.__en : el.__ru;
+    const words = text.split(/\s+/).filter(Boolean);
+    el.innerHTML = '';
+    const meas = words.map(w => { const s = document.createElement('span'); s.textContent = w; s.style.display = 'inline-block'; el.appendChild(s); el.appendChild(document.createTextNode(' ')); return s; });
+    const lines = []; let cur = [], top = null;
+    meas.forEach(s => { const t = s.offsetTop; if (top === null) top = t; if (Math.abs(t - top) > 2) { lines.push(cur); cur = []; top = t; } cur.push(s.textContent); });
+    if (cur.length) lines.push(cur);
+    el.innerHTML = '';
+    lines.forEach((parts, idx) => {
+      const line = document.createElement('span'); line.className = 'ss-line';
+      const inner = document.createElement('span'); inner.textContent = parts.join(' ');
+      inner.style.transitionDelay = (idx * 85) + 'ms';
+      line.appendChild(inner); el.appendChild(line);
+    });
+  };
+  const splitIntroLines = () => intro.querySelectorAll('.ss-step h1, .ss-step p').forEach(splitLines);
+  let slideIndex = 0, wheelLock = false, slideTimer = null;
+  const renderSlide = () => {
+    clearTimeout(slideTimer);
+    slides.forEach(s=>{ s.classList.remove('active'); s.classList.remove('leaving'); });
+    bars.forEach((b,i)=>b.classList.toggle('active',i===slideIndex));
+    slideTimer = setTimeout(()=>{
+      slides.forEach((s,i)=>s.classList.toggle('active', i===slideIndex));
+    }, 280);
+  };
+  const moveSlide = dir => {
+    if (wheelLock || !intro.classList.contains('show') || languagePanel.classList.contains('show')) return;
+    wheelLock = true; setTimeout(()=>wheelLock=false,520);
+    slideIndex = Math.max(0,Math.min(slides.length,slideIndex+dir));
+    if(slideIndex===slides.length) languagePanel.classList.add('show');
+    else renderSlide();
+  };
+  const qs0 = new URLSearchParams(location.search);
+  if (qs0.has('app')) { intro.classList.remove('show'); languagePanel.classList.remove('show'); }
+  else if (!localStorage.getItem('ss_seen_v2')) showIntro();
+  else if (localStorage.getItem('ss_name')) showGreeting(localStorage.getItem('ss_name'));
+  intro.addEventListener('wheel',e=>{if(!intro.classList.contains('show'))return;e.preventDefault();if(Math.abs(e.deltaY)>8)moveSlide(e.deltaY>0?1:-1);},{passive:false});
+  intro.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();moveSlide(1)}if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();moveSlide(-1)}});
+  let touchY=0; intro.addEventListener('touchstart',e=>{touchY=e.touches[0].clientY},{passive:true});
+  intro.addEventListener('touchend',e=>{const d=touchY-e.changedTouches[0].clientY;if(Math.abs(d)>35)moveSlide(d>0?1:-1)},{passive:true});
+  languagePanel.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>chooseLanguage(b.dataset.lang)));
+  document.getElementById('change-language').onclick = () => { showIntro(); languagePanel.classList.add('show'); };
+  translate();
+  const textObserver = new MutationObserver(() => { if(lang==='en') translate(); });
+  textObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+  const winToggle=document.getElementById('window-toggle'); if(winToggle) winToggle.onclick=()=>window.smartSpine?.toggleMaximize();
   // ---------- 3D фон: позвоночник с дисками и листьями ----------
   // На слабых ПК 3D не обязателен: если WebGL недоступен, фон просто отключается.
   let onMain = true;
@@ -400,7 +711,7 @@ document.addEventListener('DOMContentLoaded', () => {
       leaf.rotation.z += leaf.userData.rotSpeed;
       leaf.rotation.x += leaf.userData.rotSpeed * 0.5;
       if (leaf.position.y < -15) {
-        leaf.position.y = 15; leaf.position.x = (Math.random() - 0.5) * 25; leaf.position.z = (Math.random() - 0.5) * 20 - 5;
+        leaf.position.y = 15; leaf.position.x = (Math.random() - 0.5) * 25; leaf.position.z = (Math.random() - 0.5) * 16 - 6;
       }
     });
     renderer3d.render(scene3d, cam3d);
@@ -452,9 +763,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const leafMat1 = new THREE.MeshStandardMaterial({ map: getLeafTexture1(), transparent: true, side: THREE.DoubleSide, roughness: 0.6, depthWrite: false });
     const leafMat2 = new THREE.MeshStandardMaterial({ map: getLeafTexture2(), transparent: true, side: THREE.DoubleSide, roughness: 0.6, depthWrite: false });
 
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 30; i++) {
       const leaf = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), Math.random() > 0.5 ? leafMat1 : leafMat2);
-      leaf.position.set((Math.random() - 0.5) * 25, (Math.random() - 0.5) * 25, (Math.random() - 0.5) * 20 - 5);
+      leaf.position.set((Math.random() - 0.5) * 25, (Math.random() - 0.5) * 25, (Math.random() - 0.5) * 16 - 6);
       leaf.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
       leaf.userData = { speedY: 0.01 + Math.random() * 0.02, offset: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.01, scale: 0.5 + Math.random() * 0.5 };
       leaf.scale.setScalar(leaf.userData.scale);
@@ -669,6 +980,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const calibRetry = document.getElementById('calib-retry');
   const alertEl = document.getElementById('posture-alert'), paSub = document.getElementById('pa-sub');
   const gaugeVal = document.getElementById('gauge-value'), stTilt = document.getElementById('st-tilt'), stState = document.getElementById('st-state');
+
+  // Плавный набор индекса при открытии
+  (() => {
+    const target = parseInt(gaugeVal.textContent, 10) || 96;
+    let t0 = 0;
+    const step = (ts) => {
+      if (!t0) t0 = ts;
+      const p = Math.min(1, (ts - t0) / 1100);
+      const eased = 1 - Math.pow(1 - p, 3);
+      gaugeVal.textContent = Math.round(target * eased);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  })();
 
   let stream = null, landmarker = null, rafId = 0, lastT = 0, samples = [], camErr = null, camPromise = null;
   let base = null;

@@ -274,6 +274,8 @@ function createMainWindow() {
     icon: ICON,
     title: 'SmartSpine',
     autoHideMenuBar: true,
+    maximizable: true,
+    fullscreenable: true,
     webPreferences: {
       preload: path.join(APP_DIR, 'preload.js'),
       contextIsolation: true,
@@ -284,7 +286,7 @@ function createMainWindow() {
   });
 
   mainWindow.setMenuBarVisibility(false);
-  mainWindow.loadFile(path.join(APP_DIR, 'index.html'));
+  mainWindow.loadFile(path.join(APP_DIR, 'index.html'), process.argv.includes('--app') ? { query: { app: '1' } } : undefined);
 
   mainWindow.webContents.on('did-fail-load', (e, code, desc, url) => {
     console.error('[main] load failed', code, desc, url);
@@ -297,7 +299,7 @@ function createMainWindow() {
   });
 
   mainWindow.once('ready-to-show', () => {
-    if (!START_HIDDEN) mainWindow.show();
+    if (!START_HIDDEN) { mainWindow.maximize(); mainWindow.show(); }
   });
 
   // Сообщаем странице, что окно скрыто: 3D-фон в трее не рисуем
@@ -319,6 +321,10 @@ function createMainWindow() {
       e.preventDefault();
       mainWindow.hide();
     }
+  });
+
+  mainWindow.on('enter-full-screen', () => {
+    mainWindow.setFullScreen(false);
   });
 
   mainWindow.on('closed', () => {
@@ -497,6 +503,7 @@ ipcMain.on('overlay-snooze', () => {
 ipcMain.handle('get-autostart', () => isAutostart());
 ipcMain.handle('set-autostart', (e, value) => setAutostart(!!value));
 
+ipcMain.on('toggle-maximize', () => { if (mainWindow) { if (mainWindow.isMaximized()) mainWindow.unmaximize(); else mainWindow.maximize(); } });
 ipcMain.on('hide-window', () => {
   if (mainWindow) mainWindow.hide();
 });

@@ -114,6 +114,9 @@
   .safety-modal-text li { margin-bottom:8px; }
   .safety-card { max-height:84vh; }
   .safety-modal-text { width:100%; max-height:58vh; overflow-y:auto; padding-right:6px; }
+  #safety-en { display:none; }
+  html[lang="en"] #safety-ru { display:none; }
+  html[lang="en"] #safety-en { display:block; }
   .safety-modal-text p { margin-bottom:10px; }
   .safety-modal-text h4 { font-size:0.85rem; color:var(--green); margin:14px 0 6px; }
   .safety-note { font-size:0.72rem; color:#8a9a90; font-style:italic; margin-top:12px; }
@@ -276,7 +279,7 @@
     <div class="stats-row">
       <div class="stat-item"><span class="stat-value" id="st-state">Онлайн</span><span class="stat-name">камера</span></div>
       <div class="stat-item"><span class="stat-value" id="st-tilt">0.4°</span><span class="stat-name">наклон спины</span></div>
-      <div class="stat-item"><span class="stat-value">21 день</span><span class="stat-name">ровной осанки</span></div>
+      <div class="stat-item"><span class="stat-value" data-ru="21 день" data-en="21 days">21 день</span><span class="stat-name" data-ru="ровной осанки" data-en="of good posture">ровной осанки</span></div>
     </div>
     <div class="action-area">
       <button class="btn-main" id="start-calib">Начать калибровку <span>→</span></button>
@@ -351,7 +354,7 @@
   <div class="bottom-nav">
     <div class="nav-item active" data-tab="main"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0a5c36"/><circle cx="12" cy="7.2" r="1.7" fill="#fff"/><path d="M12 10v6M8.6 12.4h6.8M9.6 19h4.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span class="nav-text">Осанка</span></div>
     <div class="nav-item" data-tab="exercises"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14 4.14 5.57 2 7.71 3.43 9.14 2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22 14.86 20.57z"/></svg><span class="nav-text">Упражнения</span></div>
-    <div class="nav-item" data-tab="progress"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14z"/></svg><span class="nav-text">Прогресс</span></div>
+    <div class="nav-item" data-tab="progress"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="4" y="11" width="4" height="9" rx="1.2"/><rect x="10" y="6" width="4" height="14" rx="1.2"/><rect x="16" y="9" width="4" height="11" rx="1.2"/></svg><span class="nav-text">Прогресс</span></div>
     <div class="nav-item" data-tab="profile"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg><span class="nav-text">Настройки</span></div>
   </div>
 
@@ -398,7 +401,8 @@
     <div class="safety-card">
       <div class="safety-modal-title">Безопасность упражнений</div>
       <div class="safety-modal-text">
-        <p>Рекомендации основаны на принципах физиотерапии: <strong>плавность, регулярность и отсутствие боли</strong>. Резкие попытки «выпрямиться силой» могут вызвать мышечный спазм и нарушить естественные изгибы позвоночника.</p>
+        <div id="safety-ru">
+        <p data-ru="Рекомендации основаны на принципах физиотерапии: <strong>плавность, регулярность и отсутствие боли</strong>. Резкие попытки «выпрямиться силой» могут вызвать мышечный спазм и нарушить естественные изгибы позвоночника." data-en="Recommendations follow physiotherapy principles: <strong>smooth movement, consistency and no pain</strong>. Forcing yourself to straighten up can cause muscle spasm and disrupt the spine’s natural curves.">Рекомендации основаны на принципах физиотерапии: <strong>плавность, регулярность и отсутствие боли</strong>. Резкие попытки «выпрямиться силой» могут вызвать мышечный спазм и нарушить естественные изгибы позвоночника.</p>
 
         <h4>Ключевые принципы</h4>
         <ul>
@@ -441,6 +445,48 @@
           <li><a href="https://core.ac.uk/download/555438203.pdf" target="_blank" rel="noopener">12-недельная программа корректирующих упражнений</a> (18–25 лет): безопасность и эффективность подтверждены, побочных эффектов не зафиксировано.</li>
         </ul>
         <p class="safety-note">Материалы носят информационный характер и не заменяют консультацию врача.</p>
+        </div>
+        <div id="safety-en">
+          <p>Recommendations follow physiotherapy principles: <strong>smooth movement, consistency and no pain</strong>. Forcing yourself to straighten up can cause muscle spasm and disrupt the spine’s natural curves.</p>
+          <h4>Key principles</h4>
+          <ul>
+            <li>Move slowly, without jerking or forcing the range of motion.</li>
+            <li>Mild tension is normal. Sharp pain is a signal to stop.</li>
+            <li>Muscle strengthening and consistency bring results; never force your posture through pain.</li>
+            <li>Breathe steadily; do not hold your breath.</li>
+            <li>If you have a hernia, disc protrusion, injury or recent surgery, consult a doctor first.</li>
+          </ul>
+          <h4>Good posture at your computer</h4>
+          <p>Posture at a PC is not about “standing at attention” — it is a neutral body position plus regular movement. Core rules:</p>
+          <ul>
+            <li>Top of the monitor at or slightly below eye level; screen distance 50–70 cm.</li>
+            <li>Feet flat on the floor, knees at about 90°, hips parallel to the floor.</li>
+            <li>Elbows at about 90°, shoulders relaxed, wrists not sagging.</li>
+            <li>Lower back supported by the chair, chin slightly tucked.</li>
+            <li>Every 30–45 minutes take a 2–3 minute break: stand up, stretch, walk.</li>
+            <li>20–20–20 rule: every 20 minutes look at an object 6 metres away for 20 seconds.</li>
+            <li>Change your pose and foot position; do not sit motionless for hours.</li>
+          </ul>
+          <h4>Good posture throughout the day</h4>
+          <p>Holding good posture all the time is not harmful. It is the natural position for the spine: load is distributed evenly and muscles work comfortably. Harm comes not from a straight back but from forcing it through pain and sitting motionless for hours.</p>
+          <p>Back safety is not only about exercises. It is built from everyday habits:</p>
+          <ul>
+            <li>a comfortable workplace: desk, chair and monitor height;</li>
+            <li>regular breaks and movement during the day;</li>
+            <li>enough sleep and a comfortable mattress;</li>
+            <li>reasonable loads without sudden movements;</li>
+            <li>attention to your body’s signals: pain is a reason to stop.</li>
+          </ul>
+          <h4>Official guidance and research</h4>
+          <ul>
+            <li><a href="https://www.who.int/publications/i/item/9789240015128" target="_blank" rel="noopener">WHO. Guidelines on physical activity and sedentary behaviour (2020)</a> — 150–300 minutes of moderate activity per week and less sitting time.</li>
+            <li><a href="https://www.osha.gov/etools/computer-workstations" target="_blank" rel="noopener">OSHA. Computer Workstations eTool</a> — workplace ergonomics and breaks.</li>
+            <li><a href="https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/office-ergonomics/art-20046169" target="_blank" rel="noopener">Mayo Clinic. Office ergonomics: Your how-to guide</a> — monitor, chair and desk position.</li>
+            <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7056483/" target="_blank" rel="noopener">Systematic review of 22 clinical trials</a> (1,209 participants): corrective exercises are safe; effects are greater with at least 6 weeks of practice 3 times a week.</li>
+            <li><a href="https://core.ac.uk/download/555438203.pdf" target="_blank" rel="noopener">12-week corrective exercise programme</a> (ages 18–25): safety and effectiveness confirmed, no side effects recorded.</li>
+          </ul>
+          <p class="safety-note">This information is educational and does not replace medical advice.</p>
+        </div>
       </div>
       <button class="safety-btn-close" id="close-safety">Понятно</button>
     </div>
@@ -476,6 +522,18 @@ document.addEventListener('DOMContentLoaded', () => {
     'Ключевые принципы':'Key principles','Движения медленные, без рывков и резких амплитуд.':'Move slowly, without jerking or forcing the range of motion.','Лёгкое напряжение — нормально. Острая боль — сигнал остановиться.':'Mild tension is normal. Sharp pain is a signal to stop.','Эффект даёт укрепление мышц и регулярность; насильственное «выпрямление» через боль не нужно.':'Muscle strengthening and consistency bring results; never force your posture through pain.','Дышите ровно, не задерживайте дыхание.':'Breathe steadily; do not hold your breath.','При грыже, протрузии, травме или после операции — сначала консультация врача.':'If you have a hernia, disc protrusion, injury or recent surgery, consult a doctor first.','Ровная осанка за компьютером':'Good posture at your computer','Ровная осанка в течение дня':'Good posture throughout the day','Официальные рекомендации и исследования':'Official guidance and research','Материалы носят информационный характер и не заменяют консультацию врача.':'This information is educational and does not replace medical advice.',
     'Медленно наклоняйте голову к правому плечу, затем к левому. Следите за индикатором правильности. Спина прямая.':'Slowly tilt your head toward your right shoulder, then your left. Follow the form indicator and keep your back straight.','Снимает напряжение с шеи и плеч, помогает держать голову ровно за компьютером.':'Relieves neck and shoulder tension and helps keep your head aligned at your desk.','Движения плавные, без рывков. При боли в шее не давите через силу.':'Move smoothly without jerking. Do not force the movement if your neck hurts.','На вдохе округлите спину вверх, на выдохе прогнитесь. Дышите ровно.':'Inhale and round your back upward; exhale and gently arch. Breathe steadily.','Мобилизует позвоночник и снимает скованность в пояснице.':'Mobilizes the spine and relieves lower-back stiffness.','Не прогибайтесь слишком глубоко. При боли в спине уменьшите амплитуду.':'Do not arch too deeply. Reduce the range of motion if your back hurts.','Упритесь локтями и носками в пол. Держите тело ровно, не прогибайте поясницу.':'Rest on your elbows and toes. Keep your body straight and do not arch your lower back.','Укрепляет мышцы кора и спины — помогает удерживать ровную осанку.':'Strengthens your core and back muscles, helping you maintain good posture.','Держите поясницу ровно, без провисания. При дискомфорте завершите упражнение.':'Keep your lower back straight without sagging. Stop if you feel discomfort.'
   };
+  Object.assign(EN, {
+    'День 1: Сильная боль в шее. Осанка нарушена.': 'Day 1: Severe neck pain. Posture is off.',
+    'День 2: Начали выполнять упражнения. Боль стихает.': 'Day 2: Started the exercises. The pain is easing.',
+    'День 3: Мышцы привыкают к правильному положению.': 'Day 3: Muscles are adapting to the correct position.',
+    'День 4: Заметное улучшение. Спина держится ровнее.': 'Day 4: Noticeable improvement. Your back is straighter.',
+    'День 5: Отличный результат! Минимум дискомфорта.': 'Day 5: Great result! Minimal discomfort.',
+    'День 6: Осанка стабильна. Усталость меньше.': 'Day 6: Posture is stable. Less fatigue.',
+    'День 7: Идеальный день! Проблемы исправлены. Осанка под контролем!': 'Day 7: Perfect day! Issues fixed. Posture under control!'
+  });
+  const ssNorm = s => s.replace(/[«»“”„]/g, '"').replace(/[–—]/g, '-').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  const EN_NORM = {}; Object.keys(EN).forEach(k => EN_NORM[ssNorm(k)] = EN[k]);
+  const EN_REV = {}; Object.keys(EN).forEach(k => EN_REV[EN[k]] = k);
   // Заставка: та же сцена позвоночника, что и на главном экране
   (() => {
     const host = document.querySelector('.ss-art'), canvas = document.getElementById('ss-intro-canvas');
@@ -574,10 +632,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let n; while ((n = walk.nextNode())) {
       if (!n.__ssOriginal) n.__ssOriginal = n.nodeValue;
       const original = n.__ssOriginal, key = original.trim();
-      const translated = lang === 'en' ? (EN[key] || key) : key;
+      const translated = lang === 'en' ? (EN[key] || EN_NORM[ssNorm(key)] || key) : (EN_REV[key] || key);
       if (original.trim()) { const next = original.replace(key, translated); if (n.nodeValue !== next) n.nodeValue = next; }
     }
-    document.querySelectorAll('[data-info],[data-day]').forEach(el=>['data-info','data-day'].forEach(a=>{
+    document.querySelectorAll('[data-info]').forEach(el=>['data-info'].forEach(a=>{
       const k='__ss_'+a; if(!el[k])el[k]=el.getAttribute(a)||''; const v=el[k]; if(EN[v]){const next=lang==='en'?EN[v]:v;if(el.getAttribute(a)!==next)el.setAttribute(a,next);}
     }));
     document.querySelectorAll('[title],[aria-label]').forEach(el=>['title','aria-label'].forEach(a=>{
@@ -1324,13 +1382,13 @@ document.addEventListener('DOMContentLoaded', () => {
     lastT = now;
 
     let res;
-    try { res = landmarker.detectForVideo(src, now); } catch (e) { window.__ssFrame = 'detect-error'; window.__ssPoseError = String(e && (e.message || e)); return; }
+    try { res = landmarker.detectForVideo(src, now); } catch (e) { window.__ssFrame = 'detect-error'; window.__ssPoseError = String(e && (e.message || e)); showNoUser(); return; }
     const p = res.landmarks && res.landmarks[0];
-    if (!p) { window.__ssFrame = 'no-landmarks'; return; }
+    if (!p) { window.__ssFrame = 'no-landmarks'; showNoUser(); return; }
     window.__ssFrame = 'landmarks';
 
     const m = smooth(poseMetrics(p));
-    if (!m) { window.__ssFrame = 'no-metrics'; return; }
+    if (!m) { window.__ssFrame = 'no-metrics'; showNoUser(); return; }
     window.__ssMode = mode;
     window.__ssBase = base;
 
@@ -1408,6 +1466,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   let nativeAlertOn = false;
+
+  function showNoUser() {
+    shownScore = 0;
+    gaugeVal.textContent = '0';
+    stTilt.textContent = '—';
+    stState.textContent = (typeof lang !== 'undefined' && lang === 'en') ? 'No person' : 'Нет в кадре';
+  }
 
   function applyScore(s, reason) {
     gaugeVal.textContent = s;
@@ -1488,7 +1553,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Автозапуск камеры, если разрешение уже было дано (с повторами при сбое)
   function bootMonitor() {
     startCamera().then(ok => {
-      if (!ok) { setTimeout(bootMonitor, 10000); return; }
+      if (!ok) { showNoUser(); setTimeout(bootMonitor, 10000); return; }
       mode = 'live';
       const tryPose = () => ensurePose().then(loaded => {
         if (loaded) { if (!rafId) loop(); }

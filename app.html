@@ -147,6 +147,13 @@
   .pa-title { font-size:1.05rem; font-weight:800; color:var(--green); }
   .pa-sub { font-size:.75rem; color:#6b8f7b; margin-top:3px; }
   .pa-hide { position:absolute; right:12px; top:12px; width:26px; height:26px; border:0; border-radius:50%; background:#f4f9f6; color:#6b8f7b; cursor:pointer; }
+  .nouser-alert { position:fixed; top:50%; left:50%; z-index:10001; width:min(760px, calc(100vw - 60px)); transform:translate(-50%, calc(-50% - 16px)); opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease; }
+  .nouser-alert.show { opacity:1; transform:translate(-50%, -50%); }
+  .nu-card { display:flex; align-items:center; gap:26px; padding:36px 44px; background:#fff; border:1px solid #e0ede6; border-left:7px solid #e0a33a; border-radius:30px; box-shadow:0 32px 90px rgba(10,92,54,.3); }
+  .nu-icon { width:80px; height:80px; border-radius:50%; background:#fdf3e2; display:grid; place-items:center; flex:none; }
+  .nu-icon svg { width:42px; height:42px; stroke:#c8871a; fill:none; stroke-width:1.8; }
+  .nu-title { font-size:1.7rem; font-weight:800; color:var(--green); }
+  .nu-text { font-size:1.02rem; color:#6b8f7b; line-height:1.5; margin-top:8px; }
   .window-tools{position:absolute;right:18px;top:24px;z-index:60;display:flex;gap:7px}.window-tools button{border:0;border-radius:10px;padding:7px 10px;background:#eaf3ed;color:var(--green);font-size:12px;cursor:pointer}
   @media(min-width:700px) and (min-height:700px){body{background:#dce6e0}.app-container{max-width:none;height:100vh;max-height:none;border-radius:0}.bottom-nav{border-radius:0}.gauge{width:280px;height:280px}.gauge-value{font-size:6rem}.gauge-label{font-size:.8rem;letter-spacing:1.5px}.chart-container{height:260px;gap:10px}.bar-item{flex:0 0 64px}}
   @keyframes ssRise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
@@ -235,10 +242,10 @@
 <div id="ss-intro" aria-label="SmartSpine introduction">
  <div class="ss-intro-copy">
   <div class="ss-kicker">SMARTSPINE</div>
-  <div class="ss-step active"><h1 data-ru="Начни с малого." data-en="Start with something small.">Начни с малого.</h1><p data-ru="Почувствуй, как меняется привычка." data-en="Feel how a small habit can change.">Почувствуй, как меняется привычка.</p></div>
-  <div class="ss-step"><h1 data-ru="Следи за своей осанкой." data-en="Keep an eye on your posture.">Следи за своей осанкой.</h1><p data-ru="Замечай положение спины каждый день." data-en="Notice how you sit and stand.">Замечай положение спины каждый день.</p></div>
-  <div class="ss-step"><h1 data-ru="Двигайся осознанно." data-en="Move with intention.">Двигайся осознанно.</h1><p data-ru="Короткие упражнения поддержат твой ритм." data-en="Short exercises help you stay consistent.">Короткие упражнения поддержат твой ритм.</p></div>
-  <div class="ss-step"><h1 data-ru="Замечай свой прогресс." data-en="Notice your progress.">Замечай свой прогресс.</h1><p data-ru="Маленькие шаги складываются в результат." data-en="Small steps add up over time.">Маленькие шаги складываются в результат.</p><blockquote class="ss-quote" data-ru="«Твой путь к лучшей осанке начинается сегодня»" data-en="“Your journey to better posture begins today.”">«Твой путь к лучшей осанке начинается сегодня»</blockquote></div>
+  <div class="ss-step active"><h1 data-ru="Начни с малого" data-en="Start with something small">Начни с малого</h1><p data-ru="Почувствуй, как меняется привычка." data-en="Feel how a small habit can change.">Почувствуй, как меняется привычка.</p></div>
+  <div class="ss-step"><h1 data-ru="Следи за своей осанкой" data-en="Keep an eye on your posture">Следи за своей осанкой</h1><p data-ru="Замечай положение спины каждый день." data-en="Notice how you sit and stand.">Замечай положение спины каждый день.</p></div>
+  <div class="ss-step"><h1 data-ru="Двигайся осознанно" data-en="Move with intention">Двигайся осознанно</h1><p data-ru="Короткие упражнения поддержат твой ритм." data-en="Short exercises help you stay consistent.">Короткие упражнения поддержат твой ритм.</p></div>
+  <div class="ss-step"><h1 data-ru="Замечай свой прогресс" data-en="Notice your progress">Замечай свой прогресс</h1><p data-ru="Маленькие шаги складываются в результат." data-en="Small steps add up over time.">Маленькие шаги складываются в результат.</p><blockquote class="ss-quote" data-ru="«Твой путь к лучшей осанке начинается сегодня»" data-en="“Your journey to better posture begins today.”">«Твой путь к лучшей осанке начинается сегодня»</blockquote></div>
   <div class="ss-scroll-hint" data-ru="Прокрути колесо, чтобы продолжить" data-en="Scroll to continue">Прокрути колесо, чтобы продолжить</div>
  </div>
  <div class="ss-art" aria-hidden="true"><canvas id="ss-intro-canvas"></canvas><i class="ss-leaf l1"></i><i class="ss-leaf l2"></i><i class="ss-leaf l3"></i></div>
@@ -258,6 +265,16 @@
     <div class="pa-top">
       <div class="pa-icon"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M6 21v-4a6 6 0 0 1 12 0v4"/></svg></div>
       <div><div class="pa-title">Исправьте осанку</div><div class="pa-sub" id="pa-sub">Вы сутулитесь</div></div>
+    </div>
+  </div>
+
+  <div class="nouser-alert" id="nouser-alert" role="alert" aria-live="polite">
+    <div class="nu-card">
+      <div class="nu-icon"><svg viewBox="0 0 24 24"><path d="M12 3.2a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/><path d="M5.5 21v-4.2a6.5 6.5 0 0 1 13 0V21"/></svg></div>
+      <div>
+        <div class="nu-title" data-ru="Вас не видно в кадре" data-en="You are out of frame">Вас не видно в кадре</div>
+        <div class="nu-text" data-ru="Сядьте так, чтобы камера видела лицо и плечи — слежение продолжится автоматически." data-en="Sit so the camera can see your face and shoulders — monitoring will resume automatically.">Сядьте так, чтобы камера видела лицо и плечи — слежение продолжится автоматически.</div>
+      </div>
     </div>
   </div>
 
@@ -1037,6 +1054,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const privacyModal = document.getElementById('privacy-modal');
   const calibRetry = document.getElementById('calib-retry');
   const alertEl = document.getElementById('posture-alert'), paSub = document.getElementById('pa-sub');
+  const noUserEl = document.getElementById('nouser-alert');
   const gaugeVal = document.getElementById('gauge-value'), stTilt = document.getElementById('st-tilt'), stState = document.getElementById('st-state');
 
   // Плавный набор индекса при открытии
@@ -1064,6 +1082,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) {}
   let mode = 'idle', progress = 0, progressInterval = null, badSince = 0, snoozeUntil = 0;
+  let noUserSince = 0, noUserShown = false;
 
   // ---------- Метрики осанки по большему числу точек ----------
   // Используем нос, уши/глаза, плечи и, если попали в кадр, бёдра.
@@ -1309,6 +1328,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     if (video) video.srcObject = null;
     mode = 'idle';
+    hideNoUserPopup();
     window.__ssMode = 'idle';
     window.__ssFrame = 'stopped';
   }
@@ -1323,6 +1343,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function startCalibration() {
     modal.classList.add('active');
     mode = 'calib';
+    hideNoUserPopup();
     samples = []; base = null; progress = 0;
     shownScore = 100; prevDetectT = 0;
     for (const k in badMs) delete badMs[k];
@@ -1382,13 +1403,14 @@ document.addEventListener('DOMContentLoaded', () => {
     lastT = now;
 
     let res;
-    try { res = landmarker.detectForVideo(src, now); } catch (e) { window.__ssFrame = 'detect-error'; window.__ssPoseError = String(e && (e.message || e)); showNoUser(); return; }
+    try { res = landmarker.detectForVideo(src, now); } catch (e) { window.__ssFrame = 'detect-error'; window.__ssPoseError = String(e && (e.message || e)); showNoUser('error'); return; }
     const p = res.landmarks && res.landmarks[0];
-    if (!p) { window.__ssFrame = 'no-landmarks'; showNoUser(); return; }
+    if (!p) { window.__ssFrame = 'no-landmarks'; showNoUser('nouser'); return; }
+    hideNoUserPopup();
     window.__ssFrame = 'landmarks';
 
     const m = smooth(poseMetrics(p));
-    if (!m) { window.__ssFrame = 'no-metrics'; showNoUser(); return; }
+    if (!m) { window.__ssFrame = 'no-metrics'; showNoUser('error'); return; }
     window.__ssMode = mode;
     window.__ssBase = base;
 
@@ -1467,11 +1489,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let nativeAlertOn = false;
 
-  function showNoUser() {
+  function showNoUser(reason) {
     shownScore = 0;
     gaugeVal.textContent = '0';
     stTilt.textContent = '—';
     stState.textContent = (typeof lang !== 'undefined' && lang === 'en') ? 'No person' : 'Нет в кадре';
+    // Окно «нет в кадре» — только после калибровки и только если камера работает
+    if (reason === 'nouser' && base && mode === 'live') {
+      if (!noUserSince) noUserSince = Date.now();
+      if (Date.now() - noUserSince > 1200) showNoUserPopup();
+    } else {
+      noUserSince = 0;
+      hideNoUserPopup();
+    }
+  }
+
+  function showNoUserPopup() {
+    if (noUserShown) return;
+    noUserShown = true;
+    noUserEl.classList.add('show');
+    // Не показываем одновременно предупреждение об осанке
+    badSince = 0;
+    alertEl.classList.remove('show');
+    if (nativeAlertOn && window.smartSpine) { nativeAlertOn = false; window.smartSpine.hideAlert(); }
+  }
+
+  function hideNoUserPopup() {
+    noUserSince = 0;
+    if (!noUserShown) return;
+    noUserShown = false;
+    noUserEl.classList.remove('show');
   }
 
   function applyScore(s, reason) {
@@ -1553,7 +1600,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Автозапуск камеры, если разрешение уже было дано (с повторами при сбое)
   function bootMonitor() {
     startCamera().then(ok => {
-      if (!ok) { showNoUser(); setTimeout(bootMonitor, 10000); return; }
+      if (!ok) { showNoUser('camera'); setTimeout(bootMonitor, 10000); return; }
       mode = 'live';
       const tryPose = () => ensurePose().then(loaded => {
         if (loaded) { if (!rafId) loop(); }
@@ -1573,6 +1620,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (qp.get('tab')) document.querySelector(`.nav-item[data-tab="${qp.get('tab')}"]`)?.click();
   if (qp.has('safety')) setTimeout(() => document.getElementById('open-safety').click(), 300);
   if (qp.has('alert')) setTimeout(() => document.getElementById('posture-alert').classList.add('show'), 300);
+  if (qp.has('nouser')) setTimeout(showNoUserPopup, 400);
   if (qp.get('ex') && exercisesData[qp.get('ex')]) {
     setTimeout(() => {
       openPreview(qp.get('ex'));
